@@ -95,8 +95,10 @@ content:
         options:
           values:
             - director
-            - graduate
-            - alumni-graduate
+            - phd-student
+            - master-student
+            - alumni-phd
+            - alumni-master
             - alumni-undergraduate
       - name: order
         label: Display Order

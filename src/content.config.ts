@@ -34,7 +34,7 @@ const people = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/people' }),
   schema: z.object({
     name: z.string(),
-    group: z.enum(['director', 'graduate', 'alumni-graduate', 'alumni-undergraduate']),
+    group: z.enum(['director', 'phd-student', 'master-student', 'alumni-phd', 'alumni-master', 'alumni-undergraduate']),
     order: z.number().default(1000),
     image: z.string().default(''),
     email: z.string().default(''),

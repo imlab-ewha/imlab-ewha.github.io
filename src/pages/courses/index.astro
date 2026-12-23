@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/PrototypeLayout.astro';
 import A from '../../components/A.astro';
-import Badge from '../../components/Badge.astro';
 import Bullets from '../../components/Bullets.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import Pending from '../../components/Pending.astro';
@@ -11,15 +10,30 @@ import { currentSemesterId, getList, type Course } from '../../lib/site';
 const courses = await getList('courses');
 const currentId = currentSemesterId();
 const current = courses.find((c) => c.id === currentId);
+
+// Past semesters grouped by year, newest year first; each year is a collapsed toggle.
+const byYear = new Map<number, Course[]>();
+for (const course of courses) {
+  if (course.id === currentId) continue;
+  byYear.set(course.year, [...(byYear.get(course.year) ?? []), course]);
+}
+const years = [...byYear.entries()].sort(([a], [b]) => b - a);
+const count = (list: Course[]) => {
+  const n = list.reduce((sum, c) => sum + c.items.length, 0);
+  return `${n} ${n === 1 ? 'course' : 'courses'}`;
+};
 ---
 <Layout title="Courses" active="courses">
 <PageHeading title="Courses" intro="Courses offered in the current and previous semesters." />
 {current
   ? <Section title={`Current Semester · ${current.label}`} id="current-semester"><Bullets items={current.items} /><p><A href={`courses/${current.id}/`}>View semester details →</A></p></Section>
   : <Section title="Current Semester" id="current-semester"><Pending title="Course list" text="Current courses will appear here when the semester schedule is confirmed." /></Section>}
-{[['Archive', 'archive', courses.slice(0, 4)], ['Previous Semesters', 'previous-semesters', courses.slice(4)]].map(([title, id, list]) => (
-  <Section title={title as string} id={id as string}><div class="grid grid-2">{(list as Course[]).map((c) => (
-    <article class="card"><h3><A href={`courses/${c.id}/`}>{c.label}</A></h3>{c.id === currentId && <Badge text="Current Semester" />}<p>{c.items.length} courses</p><Bullets items={c.items} /></article>
-  ))}</div></Section>
-))}
+<Section title="Previous Semesters" id="previous-semesters">{years.map(([year, list]) => (
+  <details class="course-year">
+    <summary>{year} <small>{list.map((c) => c.season === 'fall' ? 'Fall' : 'Spring').join(' · ')} · {count(list)}</small></summary>
+    <div class="grid grid-2">{list.map((c) => (
+      <article class="card"><h3><A href={`courses/${c.id}/`}>{c.label}</A></h3><Bullets items={c.items} /></article>
+    ))}</div>
+  </details>
+))}</Section>
 </Layout>

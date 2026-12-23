@@ -62,6 +62,13 @@ export async function getDirector(): Promise<Person> {
   return director;
 }
 
+/** People-page anchors of student groups with no members, e.g. "#phd-students"; the nav shortcuts skip them. */
+export async function getEmptyPeopleAnchors(): Promise<string> {
+  const people = await getPeople();
+  return ([['phd-student', '#phd-students'], ['master-student', '#master-students']] as const)
+    .filter(([group]) => !people.some((p) => p.group === group)).map(([, anchor]) => anchor).join(' ');
+}
+
 /** Newest first; items that share a month keep their order in news.yaml. */
 export async function getNews(): Promise<News[]> {
   return (await getList('news')).sort((a, b) => b.date.localeCompare(a.date) || a.position - b.position);
@@ -104,18 +111,6 @@ export function currentSemesterId(today = new Date()): string {
   const season = month >= 8 || month <= 2 ? 'fall' : 'spring';
   const year = month > 2 ? today.getFullYear() : today.getFullYear() - 1;
   return `${season}-${year}`;
-}
-
-export function collectTalks(people: Person[]) {
-  const talks: { speaker: string; person: string; text: string }[] = [];
-  for (const person of people) {
-    for (const section of person.profile) {
-      if (section.title.toLowerCase().includes('talk')) {
-        talks.push(...section.items.map((text) => ({ speaker: person.name, person: person.id, text })));
-      }
-    }
-  }
-  return talks;
 }
 
 export function collectPress(projects: Project[], people: Person[]) {
