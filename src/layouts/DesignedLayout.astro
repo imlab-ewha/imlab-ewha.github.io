@@ -1,12 +1,12 @@
 ---
-// Page frame for the redesigned pages (home, research, people, director, publications).
+// Page frame for the redesigned pages.
 import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
 import { getDirector, NAV, u } from '../lib/site';
 
 interface Props {
   title: string;
-  section: 'home' | 'research' | 'people' | 'director' | 'publications';
+  section: 'home' | 'research' | 'people' | 'director' | 'publications' | 'news';
   /** True on a page below a section index, e.g. a research area detail page. */
   parent?: boolean;
 }

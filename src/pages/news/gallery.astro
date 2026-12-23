@@ -1,16 +1,51 @@
 ---
-import Layout from '../../layouts/PrototypeLayout.astro';
-import NewsHeader from '../../components/NewsHeader.astro';
-import Pending from '../../components/Pending.astro';
-import Section from '../../components/Section.astro';
+import Layout from '../../layouts/DesignedLayout.astro';
+import ListingHeading from '../../components/ListingHeading.astro';
+import albums from '../../data/gallery.json';
+import { u } from '../../lib/site';
 
+const photoDir = u('assets/images/gallery/');
 const groups = [
-  ['lab-activities', 'Lab Activities', 'Photos and notes from lab seminars and study groups will appear here.'],
-  ['conferences', 'Conferences', 'Photos from conference visits and presentations will appear here.'],
-  ['events', 'Events', 'Photos from welcome parties, farewells, birthdays, and lab dinners will appear here.'],
-];
+  ['lab-activities', 'Lab Activities'],
+  ['conferences', 'Conferences'],
+  ['events', 'Events'],
+].map(([key, label]) => ({
+  key, label, entries: albums.filter(album => album.category === key),
+})).filter(group => group.entries.length);
 ---
-<Layout title="Gallery · News & Media" active="news">
-<NewsHeader active="gallery" intro="Life at IMLab, from lab activities to conferences and events." />
-<section class="tab-content" id="gallery" aria-label="Gallery">{groups.map(([id, title, text]) => <Section title={title} id={id}><Pending text={text} /></Section>)}</section>
+<Layout title="Gallery · News & Media" section="news" parent>
+  <ListingHeading title="News & Media" intro="Seminars, conferences, and everyday life at IMLab" />
+  <div class="page-content wrap">
+    <nav class="section-tabs" aria-label="News & Media sections">
+      <a href={u('news/')}>Highlights</a>
+      <a href={u('news/press/')}>Media Coverage</a>
+      <a href={u('news/gallery/')} aria-current="page">Gallery</a>
+    </nav>
+    <section class="tab-content" id="gallery" aria-label="Gallery">
+      {groups.map(({ key, label, entries }) => (
+        <section class="album-group" id={key}>
+          <h2>{label}</h2>
+          <div class="album-grid">
+            {entries.map(({ title, photos }) => (
+              <article class="album">
+                <div class="album-mosaic">
+                  {photos.map((filename, index) => (
+                    <a href={photoDir + filename} aria-label={`${title}, photo ${index + 1} of ${photos.length}`}>
+                      {index < 3 && <img src={photoDir + 'thumbs/' + filename} alt="" loading="lazy" decoding="async" />}
+                      {index === 2 && photos.length > 3 && <span aria-hidden="true">+{photos.length - 3}</span>}
+                    </a>
+                  ))}
+                </div>
+                <div class="album-info">
+                  <h3>{title}</h3>
+                  <span>{photos.length} {photos.length === 1 ? 'photo' : 'photos'}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+  </div>
+  <script is:inline defer src={u('assets/design/gallery.js')}></script>
 </Layout>

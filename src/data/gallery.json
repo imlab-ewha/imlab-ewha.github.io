@@ -1,0 +1,39 @@
+[
+  {
+    "category": "lab-activities",
+    "title": "Open Lab & Poster Day",
+    "photos": [
+      "open-lab-1.webp",
+      "open-lab-2.webp",
+      "open-lab-3.webp",
+      "open-lab-4.webp",
+      "open-lab-5.webp"
+    ]
+  },
+  {
+    "category": "lab-activities",
+    "title": "인지데사의 이해 세미나",
+    "photos": [
+      "seminar-1.webp",
+      "seminar-2.webp",
+      "seminar-3.webp"
+    ]
+  },
+  {
+    "category": "conferences",
+    "title": "2026 한국컴퓨터종합학술대회",
+    "photos": [
+      "kcc-2026-1.webp",
+      "kcc-2026-2.webp"
+    ]
+  },
+  {
+    "category": "conferences",
+    "title": "2026 한국디지털산업학회 추계학술대회",
+    "photos": [
+      "fall-conference-2026-1.webp",
+      "fall-conference-2026-2.webp",
+      "fall-conference-2026-3.webp"
+    ]
+  }
+]
