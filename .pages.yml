@@ -1,4 +1,3 @@
-
 # IMLab - Pages CMS Configuration
 
 # 1. 이미지 관리
@@ -9,6 +8,13 @@ media:
     output: /assets/images
     categories: [image]
     rename: false
+  - name: gallery
+    label: Gallery Photos
+    input: public/assets/gallery
+    output: /assets/gallery
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 2MB
 
 # 2. 저장 동작
 settings:
@@ -276,6 +282,58 @@ content:
         type: text
         required: true
 
+  # 5-1. GALLERY (News & Media → Gallery). One file per album.
+  - name: gallery
+    label: Gallery
+    type: collection
+    path: src/content/gallery
+    format: yaml
+    filename:
+      template: "{date}-{primary}.yaml"
+      field: create
+    view:
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Album Title
+        type: string
+        required: true
+        description: "예: ICML 2026 in Vienna, 2026 Spring Lab Dinner"
+      - name: date
+        label: Date (YYYY-MM)
+        type: string
+        required: true
+        pattern:
+          regex: "^[0-9]{4}-[0-9]{2}$"
+          message: "2026-07처럼 YYYY-MM 형식으로 입력해 주세요"
+      - name: category
+        label: Category
+        type: select
+        required: true
+        description: "lab-activities: 세미나·스터디 / conferences: 학회 참석·발표 / events: 환영회·송별회·회식 등"
+        options:
+          values:
+            - lab-activities
+            - conferences
+            - events
+      - name: description
+        label: Description
+        type: text
+        description: "선택. 앨범 아래에 짧게 보일 설명"
+      - name: images
+        label: Photos
+        type: image
+        required: true
+        description: "여러 장을 한 번에 고를 수 있어요. 한 장당 2MB 이하 (긴 변 1600px 정도로 줄여서 올려 주세요)"
+        options:
+          media: gallery
+          multiple: true
+          unique: true
+
   # 6. COURSES
   - name: courses
     label: Courses
@@ -357,4 +415,3 @@ content:
           - name: map_url
             label: Map URL
             type: string
-
