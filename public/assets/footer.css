@@ -62,11 +62,6 @@
 }
 
 .lab-footer-base {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .55rem 2rem;
   padding-block: 1rem 1.25rem;
   color: #c0d4d7;
   border-top: 1px solid #365463;
@@ -85,7 +80,6 @@
 @media (max-width: 520px) {
   .lab-footer-main { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
   .lab-footer-sections { max-width: 22rem; }
-  .lab-footer-base { flex-direction: column; }
 }
 
 @media print {

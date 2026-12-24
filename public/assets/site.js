@@ -1,35 +1,10 @@
-/* Progressive enhancement for the static prototype. */
+/* Progressive enhancement for publication, project and highlight filters. */
 (() => {
   "use strict";
 
   const normalize = (value) => String(value || "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
 
-  function setupMenu() {
-    const toggle = document.querySelector(".nav-toggle");
-    const nav = document.getElementById("site-nav");
-    if (!toggle || !nav) return;
-
-    function setOpen(open) {
-      toggle.setAttribute("aria-expanded", String(open));
-      nav.classList.toggle("is-open", open);
-    }
-
-    toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
-    });
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-  }
-
   function setupFilters(section) {
-    const search = section.querySelector("[data-search]");
     const selectors = Array.from(section.querySelectorAll("[data-filter]"));
     const tabs = Array.from(section.querySelectorAll("[data-filter-key][data-filter-value]"));
     const tabKeys = Array.from(new Set(tabs.map((tab) => tab.dataset.filterKey)));
@@ -40,7 +15,6 @@
     const reset = section.querySelector("[data-reset-filters]");
     const params = new URLSearchParams(window.location.search);
 
-    if (search && params.has("q")) search.value = params.get("q");
     selectors.forEach((control) => {
       const candidate = params.get(control.dataset.filter);
       if (candidate === null) return;
@@ -52,11 +26,6 @@
       const matchingTab = tabs.find((tab) => tab.dataset.filterKey === key && normalize(tab.dataset.filterValue) === candidate);
       selectedTabs[key] = matchingTab ? matchingTab.dataset.filterValue : "";
     });
-
-    const indexed = items.map((item) => ({
-      element: item,
-      searchText: normalize(item.dataset.searchText || item.textContent),
-    }));
 
     function updateUrl() {
       if (!tabs.length) return;
@@ -78,8 +47,6 @@
     }
 
     function applyFilters() {
-      const query = normalize(search ? search.value : "");
-      const terms = query.split(" ").filter(Boolean);
       const selected = selectors.map((control) => ({
         key: control.dataset.filter,
         value: normalize(control.value),
@@ -87,10 +54,8 @@
         .filter((filter) => filter.value && filter.value !== "all");
 
       let visible = 0;
-      indexed.forEach(({ element, searchText }) => {
-        const matchesSearch = terms.every((term) => searchText.includes(term));
-        const matchesFilters = selected.every(({ key, value }) => normalize(element.dataset[key]) === value);
-        const matches = matchesSearch && matchesFilters;
+      items.forEach((element) => {
+        const matches = selected.every(({ key, value }) => normalize(element.dataset[key]) === value);
         element.hidden = !matches;
         if (matches) visible += 1;
       });
@@ -103,8 +68,7 @@
         const tabCount = tab.querySelector(".filter-tab-count");
         if (!tabCount) return;
         const otherFilters = selected.filter((filter) => filter.key !== key);
-        const matchingItems = indexed.filter(({ element, searchText }) =>
-          terms.every((term) => searchText.includes(term)) &&
+        const matchingItems = items.filter((element) =>
           otherFilters.every((filter) => normalize(element.dataset[filter.key]) === filter.value) &&
           (!value || value === "all" || normalize(element.dataset[key]) === value)
         );
@@ -113,7 +77,6 @@
       updateUrl();
     }
 
-    if (search) search.addEventListener("input", applyFilters);
     selectors.forEach((control) => control.addEventListener("change", applyFilters));
     tabs.forEach((tab) => tab.addEventListener("click", (event) => {
       event.preventDefault();
@@ -122,21 +85,18 @@
     }));
     if (reset) reset.addEventListener("click", (event) => {
       event.preventDefault();
-      if (search) search.value = "";
       selectors.forEach((control) => {
         const all = Array.from(control.options || []).find((option) => !option.value || normalize(option.value) === "all");
         control.value = all ? all.value : "";
       });
       tabKeys.forEach((key) => { selectedTabs[key] = ""; });
       applyFilters();
-      if (search) search.focus();
     });
     section.querySelectorAll("form").forEach((form) => form.addEventListener("submit", (event) => event.preventDefault()));
     applyFilters();
   }
 
   function initialize() {
-    setupMenu();
     document.querySelectorAll("[data-filter-list]").forEach(setupFilters);
     document.documentElement.classList.add("js");
   }

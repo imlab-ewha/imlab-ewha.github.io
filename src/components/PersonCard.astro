@@ -1,9 +1,29 @@
 ---
 import A from './A.astro';
 import Portrait from './Portrait.astro';
-import { LAB_INQUIRY_TEXT, type Person } from '../lib/site';
-interface Props { person: Person; labEmail?: string }
-const { person, labEmail } = Astro.props;
-const rows = person.details.filter((item) => !(person.email && /^Email\s*:/i.test(item)));
+import { LAB_INQUIRY_TEXT, u, type Person } from '../lib/site';
+
+interface Props { person: Person; labEmail?: string; eager?: boolean }
+const { person, labEmail, eager = false } = Astro.props;
+const rows = person.details.filter(item => !(person.email && /^Email\s*:/i.test(item)));
+const linked = person.id === 'yerim-choi' || person.id === 'bohyun-choi';
+const profile = u(`people/${person.id}/`);
+const portrait = { src: person.image, alt: person.name, class: 'portrait', eager };
 ---
-<article class="person-card"><Portrait src={person.image} alt={person.name} class="portrait" /><div class="person-info"><h3><A href={`people/${person.id}/`}>{person.name}</A></h3><ul class="content-list">{rows.map((item) => <li>{item}</li>)}{person.email && <li class="person-email">Email: <A href={`mailto:${person.email}`}>{person.email}</A>{person.email === labEmail && <><br /><small>{LAB_INQUIRY_TEXT}</small></>}</li>}</ul></div></article>
+<article class="person-card" id={person.id}>
+  {linked ? (
+    <a class="portrait-link" href={profile} tabindex="-1" aria-hidden="true"><Portrait {...portrait} /></a>
+  ) : <Portrait {...portrait} />}
+  <div class="person-info">
+    <h3>{linked ? <a href={profile}>{person.name}</a> : person.name}</h3>
+    <ul class="content-list">
+      {rows.map(item => <li>{item}</li>)}
+      {person.email && (
+        <li class="person-email">
+          Email: <A href={`mailto:${person.email}`}>{person.email}</A>
+          {person.email === labEmail && <><br /><small>{LAB_INQUIRY_TEXT}</small></>}
+        </li>
+      )}
+    </ul>
+  </div>
+</article>

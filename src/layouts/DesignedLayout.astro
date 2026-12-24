@@ -1,23 +1,20 @@
 ---
-// Page frame for the redesigned pages.
+// Shared page frame. Section styles and scripts load only where they are used.
 import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
-import { getDirector, getEmptyPeopleAnchors, NAV, u } from '../lib/site';
+import { getPeopleNavigation, NAV, u } from '../lib/site';
 
 interface Props {
   title: string;
-  /** 'member' is a student or alumni profile; it shares the director profile's styles. */
-  section: 'home' | 'research' | 'people' | 'director' | 'member' | 'publications' | 'news';
-  /** True on a page below a section index, e.g. a research area detail page. */
+  section: 'home' | 'research' | 'people' | 'director' | 'publications' | 'projects' | 'news' | 'courses' | 'not-found';
+  /** True on a page below a section index. */
   parent?: boolean;
 }
 const { title, section, parent = false } = Astro.props;
-const director = await getDirector();
-const emptyPeople = await getEmptyPeopleAnchors();
-const profile = section === 'director' || section === 'member';
-const active = profile ? 'people' : section;
-const currentState = parent || profile ? 'location' : 'page';
-const sheet = section === 'member' ? 'director' : section;
+const { director, emptyPeople } = await getPeopleNavigation();
+const active = section === 'director' ? 'people' : section;
+const currentState = parent || section === 'director' ? 'location' : 'page';
+const filters = section === 'publications' || section === 'projects' || (section === 'news' && !parent);
 const description = section === 'home'
   ? 'Information Management Lab at Ewha Womans University'
   : `${title} at the Information Management Lab, Ewha Womans University`;
@@ -39,9 +36,10 @@ const assets = u('assets');
   <link rel="stylesheet" href={`${design}/design.css`}>
   <link rel="stylesheet" href={`${assets}/nav-preview.css`}>
   <link rel="stylesheet" href={`${assets}/footer.css`}>
-  {section === 'research' && parent && <link rel="stylesheet" href={`${design}/publications.css`}>}
-  {section !== 'home' && <link rel="stylesheet" href={`${design}/${sheet}.css`}>}
-  {section === 'publications' && <script is:inline defer src={`${assets}/site.js`}></script>}
+  {section === 'projects' && <link rel="stylesheet" href={`${design}/publications.css`}>}
+  {section !== 'home' && section !== 'not-found' && <link rel="stylesheet" href={`${design}/${section}.css`}>}
+  <slot name="head" />
+  {filters && <script is:inline defer src={`${assets}/site.js`}></script>}
   <script is:inline defer src={`${design}/design.js`}></script>
   <script is:inline defer src={`${assets}/nav-preview.js`}></script>
 </head>

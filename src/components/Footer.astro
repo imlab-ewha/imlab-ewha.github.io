@@ -1,7 +1,7 @@
 ---
 import A from './A.astro';
 import Logo from './Logo.astro';
-import { getContact, LAB_INQUIRY_TEXT, NAV, REPOSITORY_URL, u } from '../lib/site';
+import { getContact, LAB_INQUIRY_TEXT, NAV, u } from '../lib/site';
 const contact = await getContact();
 ---
 <footer class="lab-footer">
@@ -26,7 +26,6 @@ const contact = await getContact();
     </div>
     <div class="lab-footer-base">
       <address>{contact.address} <a href={contact.map_url}>View on map</a></address>
-      <a href={REPOSITORY_URL}>Website on GitHub</a>
     </div>
   </div>
 </footer>

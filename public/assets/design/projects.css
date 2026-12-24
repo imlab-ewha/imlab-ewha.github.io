@@ -1,0 +1,37 @@
+.project-list { border-block-start: 1px solid #9fbbbf; }
+.project-row {
+  padding-block: clamp(1.1rem, 1.65vw, 1.5rem);
+  border-block-end: 1px solid var(--line);
+}
+.project-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .7rem;
+  margin-bottom: .35rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.project-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 600;
+}
+.project-status::before {
+  content: "";
+  width: .46rem;
+  height: .46rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.project-status[data-status="current"] { color: var(--teal-text); }
+.project-status[data-status="current"]::before { background: currentColor; }
+.project-entry {
+  max-width: 86ch;
+  color: var(--muted);
+  font-size: .9375rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

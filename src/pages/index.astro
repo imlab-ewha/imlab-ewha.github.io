@@ -37,7 +37,12 @@ const design = u('assets/design');
     <a class="text-link" href={u('research/')} aria-label="View all research areas">View all <span aria-hidden="true">→</span></a>
   </div>
   <ul class="area-list">{research.map((area) => (
-    <li><a href={u(`research/${area.id}/`)}><ResearchMark id={area.id} /><div class="research-summary"><h3>{area.title}</h3><p>{area.summary.replace(/\.$/, '')}</p></div><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12m-4.5-4.5L18 12l-4.5 4.5"/></svg></a></li>
+    <li>
+      <div class="area-content">
+        <ResearchMark id={area.id} />
+        <div class="research-summary"><h3>{area.title}</h3><p>{area.summary.replace(/\.$/, '')}</p></div>
+      </div>
+    </li>
   ))}</ul>
 </section>
 <section class="news-band" aria-labelledby="highlights-title">
@@ -47,7 +52,10 @@ const design = u('assets/design');
       <a class="text-link" href={u('news/')} aria-label="View all highlights">View all <span aria-hidden="true">→</span></a>
     </div>
     <ul class="news-list">{highlights.map((item) => (
-      <li><a href={u(`news/${item.id}/`)}><div class="news-meta"><span>{LABELS[item.category] ?? item.category}</span><time datetime={item.date}>{item.date}</time></div><p>{item.text}</p></a></li>
+      <li>
+        <div class="news-meta"><span>{LABELS[item.category] ?? item.category}</span><time datetime={item.date}>{item.date}</time></div>
+        <p>{item.text}</p>
+      </li>
     ))}</ul>
   </div>
 </section>

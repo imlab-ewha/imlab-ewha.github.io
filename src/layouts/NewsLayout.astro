@@ -1,0 +1,28 @@
+---
+import Layout from './DesignedLayout.astro';
+import ListingHeading from '../components/ListingHeading.astro';
+import { u } from '../lib/site';
+
+const tabs = [
+  { id: 'news', label: 'Highlights', path: 'news/', intro: 'Research milestones, awards, and updates from IMLab' },
+  { id: 'press', label: 'Media Coverage', path: 'news/press/', intro: 'Media coverage of our research and lab members' },
+  { id: 'gallery', label: 'Gallery', path: 'news/gallery/', intro: 'Seminars, conferences, and everyday life at IMLab' },
+] as const;
+interface Props { active: typeof tabs[number]['id'] }
+const { active } = Astro.props;
+const current = tabs.find(tab => tab.id === active)!;
+---
+<Layout title={current.label + ' · News & Media'} section="news" parent={active !== 'news'}>
+  <Fragment slot="head">
+    {active === 'gallery' && <link rel="stylesheet" href={u('assets/design/gallery.css')} />}
+  </Fragment>
+  <ListingHeading title="News & Media" intro={current.intro} />
+  <div class="page-content wrap">
+    <nav class="section-tabs" aria-label="News & Media sections">
+      {tabs.map(tab => (
+        <a href={u(tab.path)} aria-current={tab.id === active ? 'page' : undefined}>{tab.label}</a>
+      ))}
+    </nav>
+    <section class="tab-content" id={active} aria-label={current.label}><slot /></section>
+  </div>
+</Layout>

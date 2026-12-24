@@ -1,8 +1,9 @@
 ---
-import Layout from '../layouts/PrototypeLayout.astro';
-import PageHeading from '../components/PageHeading.astro';
+import Layout from '../layouts/DesignedLayout.astro';
+import ListingHeading from '../components/ListingHeading.astro';
 import { u } from '../lib/site';
 ---
-<Layout title="Page not found">
-<PageHeading title="Page not found" intro="Check the address or return to the homepage." /><p><a class="button" href={u('')}>Home</a></p>
+<Layout title="Page not found" section="not-found">
+  <ListingHeading title="Page not found" intro="Check the address or return to the homepage" />
+  <div class="wrap page-content"><a class="action" href={u('')}>Home</a></div>
 </Layout>

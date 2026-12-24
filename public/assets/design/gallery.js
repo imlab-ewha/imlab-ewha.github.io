@@ -34,6 +34,7 @@ function setupGallery(gallery) {
     const album = link.closest('.album');
     photos = Array.from(album.querySelectorAll('.album-mosaic a'));
     title.textContent = album.querySelector('h3').textContent;
+    title.append(album.querySelector('.album-date').cloneNode(true));
     previous.hidden = next.hidden = photos.length === 1;
     show(photos.indexOf(link));
     viewer.append(picture);

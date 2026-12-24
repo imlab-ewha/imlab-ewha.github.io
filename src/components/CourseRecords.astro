@@ -1,0 +1,16 @@
+---
+interface Props { items: string[] }
+const { items } = Astro.props;
+// A course may have several codes, including abbreviated forms such as "101, -2".
+const codePrefix = /^([A-Z]*\d[A-Z\d./-]*(?:,\s*-?[A-Z]*\d[A-Z\d./-]*)*)(\s+)(.+)$/;
+---
+{items.length ? (
+  <ul class="course-records">
+    {items.map(item => {
+      const [, code, space, title] = item.match(codePrefix) ?? ['', '', '', item];
+      return (
+        <li>{code && <span class="course-code">{code}</span>}{space}<span class="course-title" lang={/[가-힣]/.test(title) ? 'ko' : undefined}>{title}</span></li>
+      );
+    })}
+  </ul>
+) : <p>Course listings are pending</p>}

@@ -1,90 +1,47 @@
 ---
-// Director profile and student / alumni profiles; both use the director page's design.
-import DesignedLayout from '../../layouts/DesignedLayout.astro';
-import A from '../../components/A.astro';
-import DirectorRecords from '../../components/DirectorRecords.astro';
+import Layout from '../../layouts/DesignedLayout.astro';
+import ProfileRecords from '../../components/ProfileRecords.astro';
+import MemberProfile from '../../components/MemberProfile.astro';
 import Portrait from '../../components/Portrait.astro';
-import { getContact, getPeople, LAB_INQUIRY_TEXT, u, type Person } from '../../lib/site';
+import { getContact, getPeople, u, type Person } from '../../lib/site';
 
 export async function getStaticPaths() {
   const people = await getPeople();
-  return people.map((person) => ({ params: { id: person.id }, props: { person } }));
+  return people.map(person => ({ params: { id: person.id }, props: { person } }));
 }
 
 const { person } = Astro.props as { person: Person };
 const contact = await getContact();
-const GROUP_TITLES: Record<string, string> = {
-  'phd-student': 'PhD Student', 'master-student': 'Master Student', 'alumni-phd': 'PhD Alumni', 'alumni-master': 'Master Alumni', 'alumni-undergraduate': 'Undergraduate Alumni',
-};
-const isAlumni = person.group.startsWith('alumni-');
-
-// Director page
-const introduction = person.profile.find((s) => !s.items.length && !s.links.length)?.title ?? '';
-let records = person.profile.filter((s) => s.items.length || s.links.length);
-if (!records.length) records = [{ title: 'Profile', items: person.details, links: [], item_links: [] }];
-
-// Student / alumni pages: the card details (with the email linked) form the Profile section.
-const memberProfile = {
-  title: 'Profile',
-  items: [...person.details.filter((item) => !(person.email && /^Email\s*:/i.test(item))), ...(person.email ? [`Email: ${person.email}`] : [])],
-  links: [],
-  item_links: [],
-};
-
-// Split a publications section at its "Journal paper" / "Conference paper" markers.
-function publicationGroups(items: string[]) {
-  const groups: { heading?: string; items: string[] }[] = [{ items: [] }];
-  for (const item of items) {
-    if (['journal paper', 'conference paper'].includes(item.toLowerCase())) groups.push({ heading: item, items: [] });
-    else groups.at(-1)!.items.push(item);
-  }
-  return groups;
-}
-const sections = person.profile.filter((s) => (s.items.length || s.links.length) && !(s.title === 'Profile' && s.items.length === 1 && s.items[0] === person.email));
-const isPublications = (title: string) => ['publications', 'journal paper', 'conference paper', 'under review'].includes(title.toLowerCase());
+const introduction = person.profile.find(s => !s.items.length && !s.links.length)?.title;
+const records = person.profile.filter(s => s.items.length || s.links.length);
+if (!records.length) records.push({ title: 'Profile', items: person.details, links: [], item_links: [] });
 ---
 {person.group === 'director' ? (
-<DesignedLayout title={person.name} section="director">
-<header class="listing-heading director-heading">
-  <div class="wrap">
-    <a class="directory-link" href={u('people/')}><span aria-hidden="true">←</span> People</a>
-    <div class="director-identity">
-      <Portrait src={person.image} alt={person.name} class="director-portrait" eager />
-      <div>
-        <p class="director-role">Director</p>
-        <h1>{person.name}</h1>
-        {introduction && <p class="director-intro">{introduction}</p>}
+  <Layout title={person.name} section="director">
+    <header class="listing-heading director-heading">
+      <div class="wrap">
+        <a class="directory-link" href={u('people/')}><span aria-hidden="true">←</span> People</a>
+        <div class="director-identity">
+          <Portrait src={person.image} alt={person.name} class="director-portrait" eager />
+          <div>
+            <p class="director-role">Director</p>
+            <h1>{person.name}</h1>
+            {introduction && <p class="director-intro">{introduction}</p>}
+          </div>
+        </div>
       </div>
+    </header>
+    <div class="wrap page-content director-records">
+      {records.map(section => (
+        <details class="director-section" open={['Contact Information', 'Education', 'Profile'].includes(section.title)}>
+          <summary><h2>{section.title}</h2></summary>
+          <ProfileRecords {section} email={person.email} />
+        </details>
+      ))}
     </div>
-  </div>
-</header>
-<div class="wrap page-content director-records">
-  {records.map((section) => (
-    <details class="director-section" open={['Contact Information', 'Education', 'Profile'].includes(section.title)}><summary><h2>{section.title}</h2></summary><DirectorRecords section={section} email={person.email} /></details>
-  ))}
-</div>
-</DesignedLayout>
+  </Layout>
 ) : (
-<DesignedLayout title={person.name} section="member">
-<header class="listing-heading director-heading">
-  <div class="wrap">
-    <a class="directory-link" href={u(isAlumni ? 'people/alumni/' : 'people/')}><span aria-hidden="true">←</span> {isAlumni ? 'Alumni' : 'People'}</a>
-    <div class="director-identity">
-      <Portrait src={person.image} alt={person.name} class="director-portrait" eager />
-      <div>
-        <p class="director-role">{GROUP_TITLES[person.group]}</p>
-        <h1>{person.name}</h1>
-      </div>
-    </div>
-  </div>
-</header>
-<div class="wrap page-content director-records">
-  <details class="director-section" open><summary><h2>Profile</h2></summary><DirectorRecords section={memberProfile} email={person.email} />{person.email && person.email === contact.email && <p class="section-links"><small>{LAB_INQUIRY_TEXT}</small></p>}</details>
-  {sections.map((s) => (
-    <details class="director-section" open={s.title === 'Education'}><summary><h2>{s.title}</h2></summary>{isPublications(s.title)
-      ? <>{publicationGroups(s.items).map((g) => <>{g.heading && <h3>{g.heading}</h3>}{g.items.length > 0 && <ul>{g.items.map((item) => <li>{item}</li>)}</ul>}</>)}<p class="section-links"><A href="publications/">Browse all publications →</A></p></>
-      : <DirectorRecords section={s} email={person.email} />}</details>
-  ))}
-</div>
-</DesignedLayout>
+  <Layout title={person.name} section="people" parent>
+    <MemberProfile {person} labEmail={contact.email} />
+  </Layout>
 )}

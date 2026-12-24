@@ -4,10 +4,9 @@ function initializeNavigationShortcuts() {
 
   const shortcuts = {
     people: [
-      ['Director', 'yerim-choi/index.html', 'directorHref'],
-      ['PhD Students', '#phd-students'],
-      ['Master Students', '#master-students'],
-      ['Alumni', 'alumni/index.html', 'alumniHref'],
+      ['Director', 'yerim-choi/', 'directorHref'],
+      ['Graduate Students', '#graduate-students'],
+      ['Alumni', 'alumni/', 'alumniHref'],
     ],
     publications: [
       ['Journal', '?category=journal'],
@@ -21,9 +20,9 @@ function initializeNavigationShortcuts() {
       ['Past Projects', '?status=past'],
     ],
     news: [
-      ['Highlights', 'index.html'],
-      ['Media Coverage', 'press/index.html'],
-      ['Gallery', 'gallery/index.html'],
+      ['Highlights', './'],
+      ['Media Coverage', 'press/'],
+      ['Gallery', 'gallery/'],
     ],
     courses: [
       ['Current Semester', '#current-semester'],
@@ -75,7 +74,7 @@ function initializeNavigationShortcuts() {
     active = trigger;
     trigger.setAttribute('aria-expanded', 'true');
     panel.setAttribute('aria-label', trigger.textContent.trim() + ' shortcuts');
-    // data-empty lists anchors of sections that have no members yet, e.g. "#phd-students".
+    // Skip anchors for groups without members.
     const empty = (trigger.dataset.empty || '').split(' ');
     panel.replaceChildren(...entries.get(trigger).filter(([, path]) => !empty.includes(path)).map(([label, path, override]) => {
       const link = document.createElement('a');

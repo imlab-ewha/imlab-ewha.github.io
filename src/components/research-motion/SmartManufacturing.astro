@@ -1,0 +1,24 @@
+<defs>
+  <linearGradient id="inspection-light" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#3ba99f" stop-opacity=".04"/>
+    <stop offset="1" stop-color="#4eb9ac" stop-opacity=".30"/>
+  </linearGradient>
+  <clipPath id="part-surface"><ellipse cx="464" cy="363.5" rx="36" ry="14.7"/></clipPath>
+</defs>
+<!-- The existing camera illuminates the ring immediately beneath its lens. -->
+<path d="M451 298 Q465 303 478 298 L504 362 Q469 390 423 366 Z" fill="url(#inspection-light)" opacity="0">
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.22;.73;1" dur="2.6s" fill="freeze"/>
+</path>
+<g clip-path="url(#part-surface)">
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" begin=".5s" dur="1.65s" fill="freeze"/>
+    <animateTransform attributeName="transform" type="translate" from="0 -19" to="0 19" begin=".5s" dur="1.65s" fill="freeze"/>
+    <path d="M423 365 Q462 359 505 363" fill="none" stroke="#73c9bd" stroke-width="8" opacity=".48"/>
+    <path d="M423 365 Q462 359 505 363" fill="none" stroke="currentColor" stroke-width="3"/>
+  </g>
+</g>
+<ellipse cx="464" cy="363.5" rx="36" ry="14.7" pathLength="100" fill="none" stroke="currentColor"
+         stroke-width="3.6" stroke-linecap="round" stroke-dasharray="100 101" stroke-dashoffset="100" opacity="0">
+  <animate attributeName="stroke-dashoffset" from="100" to="0" begin="1.65s" dur="1.2s" fill="freeze"/>
+  <animate attributeName="opacity" values="0;.95;.95;.50" keyTimes="0;.12;.63;1" begin="1.65s" dur="1.95s" fill="freeze"/>
+</ellipse>

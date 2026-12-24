@@ -1,14 +1,31 @@
 ---
-import Layout from '../../layouts/PrototypeLayout.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+import Layout from '../../layouts/DesignedLayout.astro';
 import FilterTabs from '../../components/FilterTabs.astro';
+import ListingHeading from '../../components/ListingHeading.astro';
 import NoResults from '../../components/NoResults.astro';
-import PageHeading from '../../components/PageHeading.astro';
 import { getList } from '../../lib/site';
 
 const projects = await getList('projects');
+const options: [string, string][] = [['current', 'Current'], ['past', 'Past']];
+
 ---
-<Layout title="Projects" active="projects">
-<PageHeading title="Projects" intro="Explore our current and past research projects." />
-<section data-filter-list aria-label="Projects by status"><FilterTabs groups={[{ key: 'status', label: 'Status', options: [['current', 'Current Projects'], ['past', 'Past Projects']] }]} items={projects} /><div class="grid project-list">{projects.map((p) => <ProjectCard project={p} />)}</div><NoResults /></section>
+<Layout title="Projects" section="projects">
+  <ListingHeading title="Projects" intro="Explore our current and past research projects" />
+  <div class="page-content wrap">
+    <section data-filter-list aria-label="Projects by status">
+      <FilterTabs groups={[{ key: 'status', label: 'Status', options }]} items={projects} />
+      <ul class="project-list">
+        {projects.map(project => (
+          <li class="project-row" data-item data-status={project.status}>
+            <div class="project-state">
+              <span class="project-status" data-status={project.status}>{project.status === 'current' ? 'Current' : 'Past'}</span>
+              {project.affiliation && <span>{project.affiliation}</span>}
+            </div>
+            <p class="project-entry">{project.text}</p>
+          </li>
+        ))}
+      </ul>
+      <NoResults />
+    </section>
+  </div>
 </Layout>

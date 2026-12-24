@@ -11,13 +11,11 @@ export type ProfileSection = Person['profile'][number];
 export type Link = { text: string; url: string };
 
 export const LAB_INQUIRY_TEXT = 'If you have questions about the lab or our research, please email us.';
-export const REPOSITORY_URL = 'https://github.com/imlab-ewha/imlab-ewha.github.io';
 
 export const LABELS: Record<string, string> = {
   journal: 'Journal', conference: 'Conference', 'patent-software': 'Patent & Software',
   thesis: 'Thesis', 'magazine-book': 'Magazine / Book',
-  published: 'Published / Registered', accepted: 'Accepted',
-  'under-review': 'Under review / Filed', 'in-preparation': 'In preparation',
+  'under-review': 'Under review', 'in-preparation': 'Work in process',
   awards: 'Awards', papers: 'Paper Acceptance', updates: 'Lab Updates',
   current: 'Current Projects', past: 'Past Projects',
 };
@@ -56,17 +54,25 @@ export async function getPeople(): Promise<Person[]> {
     .sort((a, b) => a.order - b.order);
 }
 
-export async function getDirector(): Promise<Person> {
-  const director = (await getPeople()).find((p) => p.group === 'director');
-  if (!director) throw new Error('No person with group "director" in src/content/people');
-  return director;
+const programs = [
+  { group: 'phd-student', label: 'PhD', id: 'phd-students' },
+  { group: 'master-student', label: 'Master', id: 'master-students' },
+] as const;
+
+export function studentGroups(people: Person[]) {
+  return programs.map(program => ({
+    ...program,
+    members: people.filter(person => person.group === program.group),
+  })).filter(program => program.members.length);
 }
 
-/** People-page anchors of student groups with no members, e.g. "#phd-students"; the nav shortcuts skip them. */
-export async function getEmptyPeopleAnchors(): Promise<string> {
+/** Keep the navigation shortcuts in sync with the groups shown in the directory. */
+export async function getPeopleNavigation() {
   const people = await getPeople();
-  return ([['phd-student', '#phd-students'], ['master-student', '#master-students']] as const)
-    .filter(([group]) => !people.some((p) => p.group === group)).map(([, anchor]) => anchor).join(' ');
+  const director = people.find(person => person.group === 'director');
+  if (!director) throw new Error('No person with group "director" in src/content/people');
+  const emptyPeople = studentGroups(people).length ? '' : '#graduate-students';
+  return { director, emptyPeople };
 }
 
 /** Newest first; items that share a month keep their order in news.yaml. */
@@ -101,10 +107,6 @@ export function publicationSubtype(pub: Publication): string | null {
   return 'Patent';
 }
 
-export function matchesArea(area: ResearchArea, text: string): boolean {
-  return Boolean(area.match_pattern) && new RegExp(area.match_pattern, 'i').test(text);
-}
-
 /** Fall runs from August to February; spring from March to July. */
 export function currentSemesterId(today = new Date()): string {
   const month = today.getMonth() + 1;
@@ -126,7 +128,7 @@ export function collectPress(projects: Project[], people: Person[]) {
   }
   for (const person of people) {
     for (const section of person.profile) {
-      if (!['invited talks', 'awards', 'professional services'].includes(section.title.toLowerCase())) continue;
+      if (!['awards', 'professional services'].includes(section.title.toLowerCase())) continue;
       section.item_links.forEach((links, index) => {
         for (const item of links) {
           if (isExternal(item.url) && !seen.has(item.url)) {

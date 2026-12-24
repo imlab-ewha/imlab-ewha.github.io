@@ -22,9 +22,9 @@ function initializeMenu() {
   });
 }
 
-function observeReadingRows() {
-  const rows = document.querySelectorAll(".area-list li, .news-list li, .people-section .person-card");
-  if (!rows.length || !("IntersectionObserver" in window)) return;
+function markVisibleOnce(selector) {
+  const elements = document.querySelectorAll(selector);
+  if (!elements.length || !("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
@@ -32,9 +32,9 @@ function observeReadingRows() {
         observer.unobserve(entry.target);
       }
     }
-  }, { rootMargin: "0px 0px -5% 0px" });
-  for (const row of rows) {
-    observer.observe(row);
+  });
+  for (const element of elements) {
+    observer.observe(element);
   }
 }
 
@@ -79,6 +79,42 @@ function progressFraction(value) {
   return Math.max(0, Math.min(1, value));
 }
 
+function updateIllustrationLifts(illustrations, downTravel, headerHeight, reduceMotion) {
+  const viewport = window.innerHeight;
+  const fullTravel = Math.max(260, Math.min(440, (viewport - headerHeight) * 0.48));
+  for (const art of illustrations) {
+    const { image } = art;
+    const frame = image.parentElement;
+    const box = frame.getBoundingClientRect();
+    if (reduceMotion || box.bottom <= headerHeight ||
+        (box.top >= viewport && image.getBoundingClientRect().top >= viewport)) {
+      if (art.progress > 0) {
+        art.progress = 0;
+        image.classList.remove("lifted");
+        image.style.removeProperty("--lift-progress");
+      }
+      continue;
+    }
+
+    // Count only the part of a downward scroll for which the artwork is in view.
+    const entryTop = viewport - box.height * 0.3;
+    const distanceInView = entryTop - box.top;
+    const visibleTravel = Math.min(downTravel, distanceInView);
+    if (visibleTravel <= 0 || art.progress >= 1) continue;
+    let next = Math.min(1, art.progress + visibleTravel / fullTravel);
+    if (frame.classList.contains("research-figure")) {
+      // Spread the lift across the row's passage, up to its center reaching the header.
+      const exitTop = headerHeight - box.height / 2;
+      const pass = progressFraction(distanceInView / Math.max(1, entryTop - exitTop));
+      next = Math.min(next, pass * pass * (3 - 2 * pass));
+    }
+    if (next <= art.progress) continue;
+    art.progress = next;
+    image.style.setProperty("--lift-progress", art.progress.toFixed(5));
+    image.classList.add("lifted");
+  }
+}
+
 function nearestHighlight(rows, headerHeight) {
   const readingLine = window.innerHeight * 0.52;
   let nearest = null;
@@ -99,9 +135,7 @@ function initializeHomeMotion() {
   if (!campus) return null;
 
   const hero = campus.closest(".hero");
-  const blossom = document.querySelector(".contact-art img");
   const newsRows = document.querySelectorAll(".news-list li");
-  const smallScreen = window.matchMedia("(max-width: 680px)");
   let currentRow = null;
 
   function updateHome(headerHeight, reduceMotion) {
@@ -113,14 +147,8 @@ function initializeHomeMotion() {
     }
     if (reduceMotion) return;
     const bounds = hero.getBoundingClientRect();
-    const leavingHero = progressFraction(-bounds.top / bounds.height);
-    const contactTop = blossom.parentElement.getBoundingClientRect().top;
-    const blossomProgress = progressFraction((window.innerHeight - contactTop) / (window.innerHeight * 0.72));
-    const drift = smallScreen.matches ? 25 : 65;
-
-    hero.style.setProperty("--campus-offset", (-leavingHero * drift).toFixed(1) + "px");
-    hero.style.setProperty("--ground-offset", (leavingHero * drift * 0.56).toFixed(1) + "px");
-    blossom.style.setProperty("--blossom-angle", (blossomProgress * 6 - 3).toFixed(2) + "deg");
+    const leavingHero = progressFraction((headerHeight - bounds.top) / bounds.height);
+    hero.style.setProperty("--hero-progress", leavingHero.toFixed(4));
   }
 
   if (new URLSearchParams(window.location.search).get("ecc") === "original") {
@@ -131,13 +159,23 @@ function initializeHomeMotion() {
 }
 
 function initializeReadingProgress(header, updateHome, reducedMotion) {
+  const illustrations = Array.from(
+    document.querySelectorAll(".campus-drawing img, .area-list .research-mark, .area-illustration, .contact-art img"),
+    image => ({ image, progress: 0 })
+  );
+  let previousY = Math.max(0, window.scrollY);
   let frame = 0;
 
   function draw() {
     frame = 0;
     const total = document.documentElement.scrollHeight - window.innerHeight;
-    header.style.setProperty("--reading-progress", total > 0 ? progressFraction(window.scrollY / total) : 0);
-    if (updateHome) updateHome(header.offsetHeight, reducedMotion.matches);
+    const y = Math.max(0, Math.min(window.scrollY, total));
+    const downTravel = Math.max(0, y - previousY);
+    previousY = y;
+    header.style.setProperty("--reading-progress", total > 0 ? y / total : 0);
+    const headerHeight = header.offsetHeight;
+    if (updateHome) updateHome(headerHeight, reducedMotion.matches);
+    updateIllustrationLifts(illustrations, downTravel, headerHeight, reducedMotion.matches);
   }
 
   function queueDrawing() {
@@ -158,7 +196,7 @@ function initializeReadingProgress(header, updateHome, reducedMotion) {
 function initializeDesign() {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   initializeMenu();
-  observeReadingRows();
+  markVisibleOnce(".area-list li, .news-list li, .people-section .person-card");
   initializePublicationMotion(reducedMotion);
   const updateHome = initializeHomeMotion();
   initializeReadingProgress(document.querySelector(".masthead"), updateHome, reducedMotion);

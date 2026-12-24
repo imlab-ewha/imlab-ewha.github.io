@@ -2,7 +2,7 @@
 .news-page main { flex: 1; }
 .news-page .listing-spread { display: block; }
 .news-page .listing-copy h1 { font-size: clamp(1.94rem, 1.7rem + .85vw, 2.4rem); letter-spacing: -.045em; }
-.news-page .listing-copy p { max-width: 60ch; text-wrap: balance; font-size: .9375rem; }
+.news-page .listing-copy p { max-width: 60ch; font-size: .9375rem; }
 .news-page .page-content { padding-top: 0; }
 
 .news-page .section-tabs {
@@ -26,165 +26,81 @@
 .news-page .section-tabs a:hover { color: var(--navy); border-color: #91b6b4; }
 .news-page .tab-content { margin-top: clamp(1.6rem, 3vw, 3rem); }
 
+html:not(.js) .news-page [data-js-only] { display: none; }
+.highlight-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem 2rem; }
+.highlight-controls .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem 1rem; }
+.highlight-controls .filter-control { display: grid; gap: .2rem; font-size: .8rem; font-weight: 600; }
+.highlight-controls select {
+  min-height: 34px;
+  padding: .3rem 1.6rem .3rem .55rem;
+  border: 1px solid #b7caca;
+  border-radius: 3px;
+  background-color: white;
+  color: var(--navy);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 500;
+}
+.highlight-controls select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.highlight-controls button, .highlight-controls .result-count { font-size: .82rem; color: var(--muted); }
+.highlight-controls button { min-height: 34px; padding: .25rem; background: none; border: 0; text-decoration: underline; text-underline-offset: .23em; }
+.highlight-controls .result-count { margin-inline-start: auto; padding-bottom: .35rem; font-variant-numeric: tabular-nums; }
+.highlight-year {
+  display: grid;
+  grid-template-columns: minmax(7rem, .42fr) minmax(0, 1.65fr);
+  gap: clamp(1.4rem, 4vw, 4.5rem);
+  border-top: 1px solid #9fbabb;
+}
+.highlight-year { margin-top: 1.4rem; }
+.highlight-year + .highlight-year { margin-top: clamp(1.8rem, 3.8vw, 3.5rem); }
+.highlight-year:not(:has([data-item]:not([hidden]))) { display: none; }
+.highlight-year h2 {
+  align-self: start;
+  position: sticky;
+  top: 6rem;
+  padding-top: 1.1rem;
+}
+.highlight-year h2 { font-size: clamp(1.65rem, 2.5vw, 2.45rem); font-weight: 520; letter-spacing: -.055em; line-height: 1.15; }
+.highlight-row + .highlight-row, .coverage-list > li + li { border-top: 1px solid var(--line); }
+.highlight-row { padding-block: 1rem 1.1rem; }
+.highlight-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; font-size: .81rem; }
+.highlight-meta span { color: var(--teal-text); font-weight: 650; }
+.highlight-meta time { border-left: 1px solid #adc2c1; padding-left: .65rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.highlight-row p { max-width: 78ch; margin-top: .38rem; color: var(--navy); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.coverage-list a::after {
+  content: "";
+  display: inline-block;
+  width: .35rem;
+  height: .35rem;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: var(--drawing-ink);
+  margin-left: .35rem;
+  transform: translateY(-.13em);
+}
+.coverage-list a:is(:hover, :focus-visible) { color: var(--teal-text); text-decoration: underline; text-underline-offset: .2em; }
+.news-page .empty-state { padding-block: 2rem; }
+.news-page .empty-state .sentence { display: block; }
+
+.coverage-list { border-top: 1px solid #9fbabb; }
+.coverage-list > li { padding-block: 1rem; overflow-wrap: anywhere; }
+.coverage-source { color: var(--muted); font-size: .82rem; }
+.coverage-list h2 { margin-block: .25rem .4rem; font-size: 1.05rem; font-weight: 600; line-height: 1.45; letter-spacing: -.015em; word-break: keep-all; }
+.coverage-outlets { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+.coverage-list a { display: inline-block; padding-block: .15rem; color: var(--teal-text); font-size: .86rem; text-decoration: underline; text-underline-offset: .22em; }
+
 @media (prefers-reduced-motion: no-preference) {
   .news-page .section-tabs a { transition: border-color .2s ease-out, color .2s ease-out; }
 }
 @media (max-width: 680px) {
   .news-page .section-tabs { column-gap: clamp(.8rem, 4vw, 1.4rem); }
   .news-page .section-tabs a { font-size: .84rem; }
+  .highlight-year { grid-template-columns: minmax(0,1fr); gap: .25rem; }
+  .highlight-year h2 { position: static; padding-top: .9rem; }
+  .highlight-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; }
+  .highlight-controls .filters { display: contents; }
+  .highlight-controls [data-reset-filters] { grid-area: 2 / 2; justify-self: end; }
+  .highlight-controls .result-count { grid-area: 2 / 1; margin-inline-start: 0; align-self: center; padding-bottom: 0; }
+  .highlight-row p { font-size: .96rem; }
   .news-page .tab-content { margin-top: 1.25rem; }
-}
-
-.album-group + .album-group { margin-top: clamp(2.6rem, 5vw, 4.6rem); }
-.album-group h2 {
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  margin-bottom: 1.2rem;
-  font-size: clamp(1.32rem, 1.65vw, 1.6rem);
-  letter-spacing: -.035em;
-}
-.album-group h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.album-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2.2rem, 4vw, 3.6rem) clamp(1.5rem, 3vw, 3.1rem);
-}
-.album-mosaic {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  aspect-ratio: 2;
-  gap: clamp(3px, .35vw, 6px);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.album-mosaic a {
-  position: relative;
-  min-width: 0;
-  background: #e9f0f0;
-  overflow: hidden;
-  cursor: zoom-in;
-}
-.album-mosaic a:first-child, .album-mosaic a:nth-child(2):last-child { grid-row: span 2; }
-.album-mosaic:has(> a:nth-child(2):last-child) { grid-template-columns: 5fr 3fr; }
-.album-mosaic a:only-child { grid-column: span 2; }
-.album-mosaic a:nth-child(n+4) { display: none; }
-.album-mosaic a:focus-visible { outline: 3px solid white; outline-offset: -5px; }
-.album-mosaic img { width: 100%; height: 100%; object-fit: cover; }
-.album-mosaic span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(9 35 51 / 48%);
-  color: white;
-  font-size: 1.24rem;
-  font-weight: 550;
-}
-.album-info { display: flex; align-items: baseline; justify-content: space-between; gap: .85rem; margin-top: .9rem; }
-.album-info h3 {
-  font-size: clamp(1rem, 1.2vw, 1.13rem);
-  font-weight: 610;
-  line-height: 1.45;
-  letter-spacing: -.025em;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.album-info span {
-  color: var(--muted);
-  font-size: .82rem;
-  font-weight: 500;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.album p { margin-top: .3rem; font-size: .91rem; color: var(--muted); overflow-wrap: anywhere; }
-
-html:has(.photo-viewer[open]) { overflow: hidden; }
-.photo-viewer {
-  --gutter: clamp(3.5rem, 6vw, 6rem);
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  margin: auto;
-  border: 0;
-  background: transparent;
-  color: white;
-  overscroll-behavior: contain;
-}
-.photo-viewer::backdrop { background: #081c2b; }
-.photo-viewer[open] {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
-  grid-template-rows: 4.25rem minmax(0, 1fr) 4.25rem;
-  align-items: center;
-  justify-items: center;
-}
-.photo-viewer button {
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 36%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-  padding: 0;
-}
-.photo-viewer button:is(:hover, :focus-visible) { background: #ffffff20; border-color: white; outline-color: white; }
-.photo-viewer button::before, .photo-close::after {
-  content: "";
-  display: block;
-  grid-area: 1 / 1;
-  width: 10px;
-  height: 10px;
-  border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
-  transform: translateX(2px) rotate(-135deg);
-}
-.photo-viewer .photo-next::before { transform: translateX(-2px) rotate(45deg); }
-.photo-viewer .photo-close { grid-area: 1 / 3; border-color: transparent; }
-.photo-viewer .photo-close::before, .photo-viewer .photo-close::after {
-  width: 21px;
-  height: 1.5px;
-  background: currentColor;
-  border: none;
-  transform: rotate(45deg);
-}
-.photo-viewer .photo-close::after { transform: rotate(-45deg); }
-.photo-prev { grid-area: 2 / 1; }
-.photo-next { grid-area: 2 / 3; }
-.photo-viewer img {
-  grid-area: 2 / 2;
-  min-height: 0;
-  max-height: 100%;
-  object-fit: contain;
-  touch-action: pan-y pinch-zoom;
-}
-.photo-title {
-  grid-area: 1 / 2;
-  font-size: 1rem;
-  font-weight: 530;
-  letter-spacing: -.01em;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.photo-position { grid-area: 3 / 2; font-size: .96rem; font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) {
-  .album-grid { grid-template-columns: minmax(0, 1fr); }
-  .album-info { margin-top: .7rem; }
-  .album-group h2 { margin-bottom: .95rem; }
-  .photo-viewer[open] { grid-template-rows: 4rem minmax(0, 1fr) calc(4.8rem + env(safe-area-inset-bottom)); }
-  .photo-viewer img { grid-column: 1 / -1; }
-  .photo-title { grid-column: 1 / 3; justify-self: start; padding-left: 1rem; font-size: .9rem; }
-  .photo-prev, .photo-next { grid-row: 3; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .album-mosaic img { transition: transform .55s cubic-bezier(.2,.6,.3,1); }
-  .album-mosaic a:is(:hover, :focus-visible) img { transform: scale(1.045); }
-  .photo-viewer[open], .photo-viewer[open]::backdrop { animation: gallery-fade .2s ease-out; }
-  @keyframes gallery-fade { from { opacity: 0; } }
 }

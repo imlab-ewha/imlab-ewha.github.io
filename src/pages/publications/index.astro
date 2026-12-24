@@ -12,6 +12,10 @@ const categories = ['journal', 'conference', 'patent-software', 'thesis', 'magaz
 <Layout title="Publications" section="publications">
 <ListingHeading title="Publications" intro="Explore our publications, intellectual property, and scholarly work" />
 <div class="page-content wrap">
-  <section data-filter-list aria-label="Publications by type"><FilterTabs groups={[{ key: 'category', label: 'Type', options: categories.map((c) => [c, LABELS[c]]) }]} items={publications} /><PublicationList publications={publications} filtering /><NoResults /></section>
+  <section data-filter-list aria-label="Publications by type">
+    <FilterTabs groups={[{ key: 'category', label: 'Type', options: categories.map((c) => [c, LABELS[c]]) }]} items={publications} />
+    <PublicationList publications={publications} />
+    <NoResults />
+  </section>
 </div>
 </Layout>

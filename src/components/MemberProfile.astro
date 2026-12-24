@@ -1,0 +1,99 @@
+---
+import Portrait from './Portrait.astro';
+import ProfileRecords from './ProfileRecords.astro';
+import { LAB_INQUIRY_TEXT, u, type Person, type ProfileSection } from '../lib/site';
+
+interface Props { person: Person; labEmail: string }
+const { person, labEmail } = Astro.props;
+const { email, group } = person;
+const alumni = group.startsWith('alumni-');
+const role = alumni
+  ? (group === 'alumni-undergraduate' ? 'Undergraduate Alumni' : 'Graduate Alumni')
+  : (group === 'phd-student' ? 'PhD Student' : 'Master Student');
+const directory = alumni ? 'people/alumni/' : 'people/';
+
+const interests: string[] = [];
+const background: string[] = [];
+let emailLabel = email;
+for (const line of person.details) {
+  const interest = line.match(/^Research Interest:\s*(.+)/i);
+  const address = line.match(/^Email:\s*(.+)/i);
+  if (interest) interests.push(interest[1]);
+  else if (address && address[1].replace('_at_', '@').toLowerCase() === email.toLowerCase()) emailLabel = address[1];
+  else background.push(line);
+}
+const affiliation = background.shift() ?? '';
+const period = affiliation.match(/\b\d{4}\.\d{2}\s*[-–]$/)?.[0];
+
+const scholarly = new Set(['publications', 'journal paper', 'conference paper', 'under review']);
+const academic = person.profile.some(s => s.items.length && scholarly.has(s.title.toLowerCase()));
+const records: ProfileSection[] = [];
+function addSection(title: string, items: string[]) {
+  if (items.length) records.push({ title, items, links: [], item_links: [] });
+}
+if (!academic) addSection('Research interests', interests);
+addSection('Background', background);
+for (const section of person.profile) {
+  const { title, items, links } = section;
+  if (title === 'Profile' && items.length === 1 && items[0] === email && !links.length) continue;
+  if (items.length || links.length) records.push(section);
+}
+
+const order = ['publications', 'under review', 'invited talks', 'teaching', 'education', 'experiences', 'background'];
+function rank(section: ProfileSection) {
+  const index = order.indexOf(section.title.toLowerCase());
+  return index < 0 ? order.length : index;
+}
+if (academic) records.sort((a, b) => rank(a) - rank(b));
+const counts = new Map<string, number>();
+const sections = records.map(section => {
+  const key = section.title.toLowerCase();
+  const slug = key.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
+  const count = (counts.get(slug) ?? 0) + 1;
+  counts.set(slug, count);
+  const id = academic ? 'record-' + slug + (count > 1 ? '-' + count : '') : undefined;
+  return { section, key, id };
+});
+---
+<header class="listing-heading member-heading">
+  <div class="wrap">
+    <a class="directory-back" href={u(directory + '#' + person.id)}><span aria-hidden="true">←</span> {alumni ? 'Alumni' : 'People'}</a>
+    <div class="member-identity">
+      <Portrait src={person.image} alt={person.name} class="portrait" eager />
+      <div class="member-intro">
+        <p class="member-role">{role}</p>
+        <h1>{person.name}</h1>
+        {affiliation && <p class="member-affiliation">{period ? <>{affiliation.slice(0, -period.length)}<span class="member-period">{period}</span></> : affiliation}</p>}
+        {email && <p class="member-contact"><a href={'mailto:' + email}>{emailLabel}</a></p>}
+        {email && email === labEmail && <p class="member-inquiry">{LAB_INQUIRY_TEXT}</p>}
+      </div>
+      {academic && interests.length > 0 && (
+        <div class="member-research">
+          <h2>Research interests</h2>
+          <ul>{interests.map(line => <li>{line}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </div>
+</header>
+<div class="wrap page-content profile-body">
+  <div class={academic ? 'academic-records' : undefined}>
+    {academic && (
+      <nav class="record-index" aria-labelledby="profile-contents">
+        <h2 id="profile-contents">On this page</h2>
+        <ul>{sections.map(({ section, id }) => <li><a href={'#' + id}>{section.title}</a></li>)}</ul>
+      </nav>
+    )}
+    <div class={academic ? 'record-sections' : undefined}>
+      {sections.map(({ section, key, id }) => (
+        <section class="member-section" id={id} aria-labelledby={id && id + '-title'}>
+          <h2 id={id && id + '-title'}>{section.title}</h2>
+          <div>
+            <ProfileRecords {section} scholarly={scholarly.has(key)} />
+            {key === 'publications' && <p class="member-library"><a href={u('publications/')}>Browse all publications</a></p>}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</div>

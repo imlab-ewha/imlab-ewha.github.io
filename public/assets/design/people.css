@@ -71,6 +71,8 @@
   border-radius: 1px;
   background: #edf3f3;
 }
+.portrait-link { display: block; }
+.person-card:has(.portrait-link:hover) h3 a { color: var(--teal-text); text-decoration-color: currentColor; }
 
 .people-section .person-info h3 {
   margin: 0 0 .6rem;
@@ -108,9 +110,102 @@
 .people-section a:hover { color: var(--blue); }
 .people-section .button { display: inline-block; margin-top: .45rem; font-weight: 600; }
 
+.member-heading { padding-block: .85rem clamp(1.6rem, 3.2vw, 3rem); }
+.directory-back {
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 2.5rem; color: var(--muted); font-size: .88rem;
+}
+.directory-back:is(:hover, :focus-visible) { color: var(--teal-text); text-decoration: underline; }
+.member-identity, .member-section {
+  display: grid;
+  grid-template-columns: clamp(8rem, 16vw, 13.5rem) minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 3vw, 3rem);
+}
+.member-identity { align-items: center; margin-top: .6rem; }
+.member-identity .portrait {
+  width: min(100%, 11.5rem); aspect-ratio: 3 / 4;
+  object-fit: cover; object-position: center top; background: var(--line);
+}
+.member-intro { overflow-wrap: anywhere; }
+.member-intro .member-role {
+  display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem;
+  color: var(--teal-text); font-size: .8rem; font-weight: 620;
+}
+.member-role::before { content: ""; flex: 0 0 1.2rem; height: 1px; background: currentColor; }
+.member-heading h1 { font-size: clamp(1.85rem, 2.6vw, 2.45rem); line-height: 1.08; letter-spacing: -.045em; }
+.member-intro .member-affiliation { max-width: 57ch; margin-top: .65rem; font-size: .98rem; line-height: 1.45; color: var(--body); }
+.member-period { white-space: nowrap; }
+.member-intro .member-contact { margin-top: .85rem; font-size: .91rem; }
+.member-intro .member-inquiry { font-size: .84rem; line-height: 1.4; margin-top: .3rem; }
+.member-contact a, .member-section a { color: var(--teal-text); text-decoration: underline; text-underline-offset: .2em; }
+.member-section { padding-block: clamp(1.35rem, 2.4vw, 2.25rem); }
+.member-section + .member-section { border-top: 1px solid var(--line); }
+.member-section h2 {
+  font-size: 1.03rem; line-height: 1.4; font-weight: 610; letter-spacing: -.025em;
+}
+.member-section > div { max-width: 76ch; overflow-wrap: anywhere; }
+.member-section h3 { font-size: .89rem; color: var(--teal-text); font-weight: 620; margin-bottom: .5rem; }
+.member-section h3:not(:first-child) { margin-top: 1.5rem; }
+.member-section li { font-size: .95rem; line-height: 1.5; }
+.member-section li + li { margin-top: .55rem; }
+.member-library, .member-section .section-links { margin-top: .8rem; font-size: .88rem; }
+
+.member-research {
+  max-width: 20rem;
+  border-inline-start: 1px solid #adc7c7;
+  padding-inline-start: clamp(1rem, 2vw, 2rem);
+}
+.member-research h2, .record-index h2 {
+  font-size: .82rem; font-weight: 640; letter-spacing: .015em; color: var(--teal-text);
+}
+.member-research li { margin-top: .45rem; font-size: 1.08rem; color: var(--navy); line-height: 1.4; }
+.academic-records {
+  display: grid;
+  grid-template-columns: clamp(8rem, 16vw, 13.5rem) minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 3vw, 3rem);
+  padding-top: clamp(1.7rem, 3.2vw, 3.1rem);
+  align-items: start;
+}
+.record-index { position: sticky; top: 6.5rem; }
+.record-index ul { margin-top: .65rem; border-inline-start: 1px solid var(--line); }
+.record-index a {
+  display: inline-flex; align-items: center; min-height: 2.05rem; padding-inline: .85rem;
+  color: var(--muted); font-size: .88rem;
+}
+.record-index a:is(:hover, :focus-visible) { color: var(--teal-text); text-decoration: underline; text-underline-offset: .2em; }
+.record-sections { max-width: 54rem; }
+.record-sections .member-section {
+  display: block;
+  padding-block: clamp(1.4rem, 2.6vw, 2.45rem);
+  border-top: 1px solid var(--line);
+}
+.record-sections .member-section:first-child { padding-top: 0; border: 0; }
+.record-sections h2 { font-size: clamp(1.3rem, 1.75vw, 1.65rem); margin-bottom: .85rem; line-height: 1.2; }
+.record-sections section:target h2 { text-decoration: underline; text-decoration-color: #a8c8c6; text-underline-offset: .22em; }
+.record-sections h3 { padding-bottom: .45rem; border-bottom: 1px solid #bdd1d1; }
+.record-sections h3 + ul > li { padding-block: .7rem; }
+.record-sections h3 + ul > li + li { border-top: 1px solid var(--line); margin: 0; }
+
+@media (min-width: 901px) {
+  .member-identity:has(.member-research) {
+    grid-template-columns: clamp(8rem, 16vw, 13.5rem) minmax(0, 1.6fr) minmax(11rem, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .member-research { grid-column: 2; max-width: none; padding: .8rem 0 0; margin-top: 1rem; border: 0; border-top: 1px solid #bfd1d0; }
+}
+@media (min-width: 681px) {
+  .people-section .section-heading { position: sticky; top: 6rem; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .member-identity { animation: enter-row .42s ease-out; }
   .person-card.entered .portrait {
     animation: portrait-arrive 540ms cubic-bezier(.2,.65,.25,1) backwards;
+  }
+  :is(#alumni-graduate, #alumni-undergraduate) .person-card.entered .person-info {
+    --entry-rise: 16px;
+    animation: enter-row 620ms cubic-bezier(.2,.65,.25,1) 65ms backwards;
   }
   .person-card + .person-card.entered::before {
     content: "";
@@ -135,4 +230,13 @@
     gap: clamp(.75rem, 3.4vw, 1.35rem);
   }
   .people-section .content-list { font-size: .875rem; }
+  .member-identity { grid-template-columns: clamp(4.6rem, 23vw, 8rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .member-intro .member-affiliation, .member-section li { font-size: .9rem; }
+  .member-section { grid-template-columns: minmax(0, 1fr); row-gap: .65rem; }
+  .member-research { grid-column: 1 / -1; margin: 0; }
+  .member-research li { font-size: .95rem; }
+  .academic-records { display: block; padding-top: 1.4rem; }
+  .record-index { position: static; padding-bottom: 1rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+  .record-index ul { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-top: .35rem; border: 0; }
+  .record-index a { padding-inline: 0; text-decoration: underline; text-decoration-color: #bad0cf; text-underline-offset: .22em; }
 }

@@ -3,26 +3,30 @@ import Layout from '../../layouts/DesignedLayout.astro';
 import ListingHeading from '../../components/ListingHeading.astro';
 import PeopleSection from '../../components/PeopleSection.astro';
 import PersonCard from '../../components/PersonCard.astro';
-import { getContact, getPeople } from '../../lib/site';
+import { getPeople, u } from '../../lib/site';
 
 const people = await getPeople();
-const contact = await getContact();
-// A group with no members is left out until someone is added to it.
-const groups = ([
-  ['alumni-phd', 'PhD'],
-  ['alumni-master', 'Master'],
-  ['alumni-undergraduate', 'Undergraduate'],
-] as const)
-  .map(([id, title]) => ({ id, title, members: people.filter((p) => p.group === id) }))
-  .filter((g) => g.members.length);
+const groups = [
+  { id: 'alumni-graduate', title: 'Graduate', members: people.filter(p => p.group === 'alumni-phd' || p.group === 'alumni-master') },
+  { id: 'alumni-undergraduate', title: 'Undergraduate', members: people.filter(p => p.group === 'alumni-undergraduate') },
+].filter(group => group.members.length);
 ---
 <Layout title="Alumni" section="people" parent>
-<ListingHeading title="Alumni" intro="Our alumni and former lab members">
-  <nav class="directory-index" aria-label="Alumni directory">{groups.map((g) => <a href={`#${g.id}`}>{g.title}<span class="directory-count">{g.members.length}</span></a>)}</nav>
-</ListingHeading>
-<div class="page-content wrap">
-  {groups.map((g) => (
-    <PeopleSection title={g.title} id={g.id}><div class="people-list">{g.members.map((p) => <PersonCard person={p} labEmail={contact.email} />)}</div></PeopleSection>
-  ))}
-</div>
+  <ListingHeading title="Alumni" intro="Graduate and undergraduate alumni of IMLab">
+    <nav class="directory-index" aria-label="Alumni directory">
+      <a href={u('people/')}>All people</a>
+      {groups.map(group => (
+        <a href={'#' + group.id}>{group.title}<span class="directory-count">{group.members.length}</span></a>
+      ))}
+    </nav>
+  </ListingHeading>
+  <div class="page-content wrap">
+    {groups.map((group, i) => (
+      <PeopleSection title={group.title} id={group.id}>
+        <div class="people-list">
+          {group.members.map((person, j) => <PersonCard {person} eager={i === 0 && j === 0} />)}
+        </div>
+      </PeopleSection>
+    ))}
+  </div>
 </Layout>

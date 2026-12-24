@@ -1,0 +1,34 @@
+---
+import { u, type ResearchArea } from '../lib/site';
+import HumanAI from './research-motion/HumanAI.astro';
+import FashionTech from './research-motion/FashionTech.astro';
+import SmartManufacturing from './research-motion/SmartManufacturing.astro';
+
+interface Props { area: ResearchArea }
+const { area } = Astro.props;
+const overlays = new Map([
+  ['human-ai', HumanAI],
+  ['fashion-tech', FashionTech],
+  ['smart-manufacturing', SmartManufacturing],
+]);
+const Overlay = overlays.get(area.id);
+---
+<div class="research-art-column">
+  <div class="research-figure">
+    <div class="area-illustration research-motion-frame">
+      <img src={u(area.illustration)} alt={area.illustration_alt} width="1536" height="1024" decoding="async" />
+      {Overlay && (
+        <svg class="research-overlay" viewBox="0 0 1000 666.667" aria-hidden="true" focusable="false">
+          <Overlay />
+        </svg>
+      )}
+    </div>
+  </div>
+  {Overlay && (
+    <div class="motion-controls" role="group" aria-label={`Compare illustration for ${area.title}`} hidden>
+      <button type="button" data-mode="original" aria-pressed="false">Original</button>
+      <button type="button" data-mode="motion" aria-pressed="true">Motion</button>
+      <button type="button" data-replay>Replay <span aria-hidden="true">↻</span></button>
+    </div>
+  )}
+</div>
