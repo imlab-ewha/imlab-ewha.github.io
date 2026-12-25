@@ -34,7 +34,7 @@ const people = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/people' }),
   schema: z.object({
     name: z.string(),
-    group: z.enum(['director', 'phd-student', 'master-student', 'alumni-phd', 'alumni-master', 'alumni-undergraduate']),
+    group: z.enum(['director', 'phd-student', 'master-student', 'undergraduate-student', 'alumni-phd', 'alumni-master', 'alumni-undergraduate']),
     order: z.number().default(1000),
     image: z.string().default(''),
     email: z.string().default(''),
@@ -43,7 +43,11 @@ const people = defineCollection({
       title: z.string(),
       items: z.array(z.string()).default([]),
       links: z.array(link).default([]),
-      item_links: z.array(z.array(link)).default([]),
+      // One list of links per item. Also accepts { links: [...] } objects in case an editor saves that shape.
+      item_links: z.array(z.union([
+        z.array(link),
+        z.object({ links: z.array(link).default([]) }).transform((entry) => entry.links),
+      ])).default([]),
     })).default([]),
   }),
 });
@@ -116,4 +120,22 @@ const settings = defineCollection({
   }),
 });
 
-export const collections = { research, people, news, publications, projects, courses, supporters, settings };
+/** A YAML date may arrive as a Date or a string; keep it as YYYY-MM-DD. */
+const day = z.union([z.date(), z.string()])
+  .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim()))
+  .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD, for example 2026-06-24'));
+
+// One file per album. Photos are paths such as /assets/gallery/2026/kcc/01.webp,
+// resolved to files under src/assets/gallery/ by src/lib/gallery.ts.
+const gallery = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/gallery' }),
+  schema: z.object({
+    title: z.string().trim().min(1),
+    date: day,
+    end_date: day.optional(),
+    category: z.enum(['lab-activities', 'conferences', 'events']),
+    photos: z.array(z.string()).min(1, 'Add at least one photo'),
+  }).refine((album) => !album.end_date || album.end_date >= album.date, 'end_date must not be before date'),
+});
+
+export const collections = { research, people, news, publications, projects, courses, supporters, settings, gallery };

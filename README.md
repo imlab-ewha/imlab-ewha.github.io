@@ -5,7 +5,7 @@
 
 ## 내용 구성
 
-사이트 내용은 `src/content/`에 YAML로 있습니다.
+사이트 내용은 `src/content/`에 YAML로 있으며, [Pages CMS](https://pagescms.org)에서도 편집할 수 있습니다 (`.pages.yml`).
 
 | 파일 | 내용 |
 | --- | --- |
@@ -22,10 +22,10 @@
 
 ## 갤러리
 
-`src/assets/gallery/<연도>/<행사>/`에 행사별로 보관합니다.
+앨범은 `src/content/gallery/`에 앨범당 YAML 파일 1개, 사진은 `src/assets/gallery/`에 있습니다.
 
-- `album.json`: `title`, `date`(`YYYY-MM-DD`), `category`(`lab-activities` | `conferences` | `events`), 여러 날 행사면 `endDate`
-- 사진: `01-xxxx.webp`처럼 순서대로 이름을 붙입니다. 첫 사진이 대표 사진입니다.
+- 앨범 파일: `title`, `date`(`YYYY-MM-DD`), `category`(`lab-activities` | `conferences` | `events`), 여러 날 행사면 `end_date`, 그리고 `photos`(사진 경로 목록, 첫 사진이 대표 사진)
+- 사진 경로는 `/assets/gallery/...`로 적습니다. 미리보기와 화면용 크기는 빌드할 때 자동으로 만들어집니다.
 
 ## 로컬 실행
 

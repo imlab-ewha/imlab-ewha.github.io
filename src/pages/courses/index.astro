@@ -8,7 +8,12 @@ const courses = await getList('courses');
 const currentId = currentSemesterId();
 const current = courses.find(term => term.id === currentId);
 const archive = Map.groupBy(courses.filter(term => term.id !== currentId), term => term.year);
+// Each past year is its own collapsed toggle, newest first.
 const years = [...archive.entries()].sort(([a], [b]) => b - a);
+const courseCount = (terms: typeof courses) => {
+  const n = terms.reduce((sum, term) => sum + term.items.length, 0);
+  return `${n} ${n === 1 ? 'course' : 'courses'}`;
+};
 ---
 <Layout title="Courses" section="courses">
   <ListingHeading title="Courses" intro="Course offerings by semester" />
@@ -21,27 +26,26 @@ const years = [...archive.entries()].sort(([a], [b]) => b - a);
         </header>
         {current ? <CourseRecords items={current.items} /> : <p>The current semester schedule is pending</p>}
       </section>
-      <details class="course-archive">
-        <summary><h2>Previous Semesters</h2></summary>
-        <div id="previous-semesters">
-          <div id="archive">
-            {years.map(([year, terms]) => (
-              <section class="archive-year" aria-labelledby={'year-' + year}>
-                <h3 id={'year-' + year}>{year}</h3>
-                <div>
-                  {terms.map(term => (
-                    <article class="semester-row" id={term.id}>
-                      <h4>{term.season === 'fall' ? 'Fall' : 'Spring'}</h4>
-                      <CourseRecords items={term.items} />
-                    </article>
-                  ))}
-                </div>
-              </section>
-            ))}
-            {!years.length && <p>No semesters listed</p>}
-          </div>
-        </div>
-      </details>
+      <section class="course-archive" id="previous-semesters" aria-labelledby="previous-title">
+        <h2 id="previous-title">Previous Semesters</h2>
+        {years.map(([year, terms]) => (
+          <details class="archive-year" id={'year-' + year}>
+            <summary>
+              <h3>{year}</h3>
+              <span class="archive-meta">{terms.map(term => term.season === 'fall' ? 'Fall' : 'Spring').join(' · ')} · {courseCount(terms)}</span>
+            </summary>
+            <div class="archive-terms">
+              {terms.map(term => (
+                <article class="semester-row" id={term.id}>
+                  <h4>{term.season === 'fall' ? 'Fall' : 'Spring'}</h4>
+                  <CourseRecords items={term.items} />
+                </article>
+              ))}
+            </div>
+          </details>
+        ))}
+        {!years.length && <p>No semesters listed</p>}
+      </section>
     </div>
   </div>
 </Layout>

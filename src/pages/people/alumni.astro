@@ -6,13 +6,16 @@ import PersonCard from '../../components/PersonCard.astro';
 import { getPeople, u } from '../../lib/site';
 
 const people = await getPeople();
+// A group with no members is left out until someone is added to it.
 const groups = [
-  { id: 'alumni-graduate', title: 'Graduate', members: people.filter(p => p.group === 'alumni-phd' || p.group === 'alumni-master') },
-  { id: 'alumni-undergraduate', title: 'Undergraduate', members: people.filter(p => p.group === 'alumni-undergraduate') },
-].filter(group => group.members.length);
+  { id: 'alumni-phd', title: 'PhD' },
+  { id: 'alumni-master', title: 'Master' },
+  { id: 'alumni-undergraduate', title: 'Undergraduate' },
+].map(group => ({ ...group, members: people.filter(p => p.group === group.id) }))
+  .filter(group => group.members.length);
 ---
 <Layout title="Alumni" section="people" parent>
-  <ListingHeading title="Alumni" intro="Graduate and undergraduate alumni of IMLab">
+  <ListingHeading title="Alumni" intro="Alumni and former members of IMLab">
     <nav class="directory-index" aria-label="Alumni directory">
       <a href={u('people/')}>All people</a>
       {groups.map(group => (

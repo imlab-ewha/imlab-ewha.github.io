@@ -7,9 +7,11 @@ interface Props { person: Person; labEmail: string }
 const { person, labEmail } = Astro.props;
 const { email, group } = person;
 const alumni = group.startsWith('alumni-');
-const role = alumni
-  ? (group === 'alumni-undergraduate' ? 'Undergraduate Alumni' : 'Graduate Alumni')
-  : (group === 'phd-student' ? 'PhD Student' : 'Master Student');
+const ROLES: Record<string, string> = {
+  'phd-student': 'PhD Student', 'master-student': 'Master Student', 'undergraduate-student': 'Undergraduate Student',
+  'alumni-phd': 'PhD Alumni', 'alumni-master': 'Master Alumni', 'alumni-undergraduate': 'Undergraduate Alumni',
+};
+const role = ROLES[group] ?? '';
 const directory = alumni ? 'people/alumni/' : 'people/';
 
 const interests: string[] = [];

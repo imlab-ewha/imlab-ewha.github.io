@@ -1,21 +1,26 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import NewsLayout from '../../layouts/NewsLayout.astro';
 import { getGalleryGroups } from '../../lib/gallery';
 import { u } from '../../lib/site';
 
-const groups = getGalleryGroups();
+const groups = await getGalleryGroups();
+// The viewer opens a web-sized copy instead of the uploaded original.
+const viewerSrc = new Map();
+for (const { entries } of groups) for (const { photos } of entries) for (const photo of photos) {
+  if (!viewerSrc.has(photo.src)) viewerSrc.set(photo.src, (await getImage({ src: photo, width: Math.min(photo.width, 1800), format: 'webp', quality: 82 })).src);
+}
 ---
 <NewsLayout active="gallery">
   {groups.map(({ key, label, entries }) => (
     <section class="album-group" id={key}>
       <h2>{label}</h2>
       <div class="album-grid">
-        {entries.map(({ title, date, endDate, photos }) => (
+        {entries.map(({ title, date, end_date: endDate, photos }) => (
           <article class="album">
             <div class="album-mosaic">
               {photos.map((photo, index) => (
-                <a href={photo.src} aria-label={`${title}, photo ${index + 1} of ${photos.length}`}>
+                <a href={viewerSrc.get(photo.src)} aria-label={`${title}, photo ${index + 1} of ${photos.length}`}>
                   {index < 3 && (
                     <Image src={photo} alt="" width={Math.min(photo.width, index === 0 ? 850 : 460)}
                       format="webp" quality={80} loading="lazy" decoding="async" />

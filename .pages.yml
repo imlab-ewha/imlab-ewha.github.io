@@ -1,6 +1,7 @@
-# IMLab - Pages CMS Configuration
+# IMLab - Pages CMS configuration (https://pagescms.org/docs/)
+# The sidebar follows the site's menu: Home, Research Areas, People, Publications, Projects, News & Media, Courses.
+# Every change made in the CMS is a commit to main, which rebuilds and redeploys the site.
 
-# 1. 이미지 관리
 media:
   - name: images
     label: Images
@@ -10,35 +11,84 @@ media:
     rename: false
   - name: gallery
     label: Gallery Photos
-    input: public/assets/gallery
+    input: src/assets/gallery
     output: /assets/gallery
     extensions: [jpg, jpeg, png, webp]
     rename: safe
-    maxsize: 2MB
+    maxsize: 5MB
 
-# 2. 저장 동작
 settings:
   content:
+    # Keep keys the forms below do not show (e.g. match_pattern, item_links) instead of deleting them on save.
     merge: true
 
-
-# 3. 콘텐츠 관리
 content:
 
-  # 1. RESEARCH AREAS
+  # ── Home ───────────────────────────────────────────────
+  - name: home
+    label: Home
+    type: group
+    items:
+      - name: supporters
+        label: Supported by
+        type: file
+        path: src/content/supporters.yaml
+        format: yaml
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+            description: "영문 소문자와 하이픈으로 된 고유 이름. 예: `national-research-foundation-of-korea`"
+          - name: name
+            label: Organization
+            type: string
+            required: true
+            description: "로고 이미지의 대체 텍스트로도 쓰입니다."
+          - name: image
+            label: Logo
+            type: image
+            description: "가로로 긴 로고는 여백을 잘라서 올리면 크게 보입니다."
+            options:
+              media: images
+
+      - name: site-settings
+        label: Contact
+        type: file
+        path: src/content/settings.yaml
+        format: yaml
+        fields:
+          - name: contact
+            label: Contact Information
+            type: object
+            description: "홈 하단 Contact와 모든 페이지 푸터에 표시됩니다."
+            fields:
+              - name: email
+                label: Email
+                type: string
+                description: "연구실 문의를 받을 주소"
+              - name: address
+                label: Address
+                type: string
+              - name: map_url
+                label: Map URL
+                type: string
+
+  # ── Research Areas ─────────────────────────────────────
   - name: research
     label: Research Areas
     type: file
     path: src/content/research.yaml
     format: yaml
     list: true
-    operations:
-      delete: false
     fields:
       - name: id
         label: ID
         type: string
         required: true
+        readonly: true
+        description: "홈 바로가기와 그림 애니메이션이 이 값으로 연결됩니다. 바꾸지 마세요."
       - name: title
         label: Title
         type: string
@@ -47,6 +97,7 @@ content:
         label: Summary
         type: text
         required: true
+        description: "홈의 연구 분야 목록에 보이는 한 줄 소개"
       - name: description
         label: Description
         type: text
@@ -59,14 +110,13 @@ content:
         label: Illustration Path
         type: string
         required: true
+        readonly: true
       - name: illustration_alt
         label: Image Description
         type: string
-      - name: match_pattern
-        label: Matching Regex
-        type: string
+        description: "그림을 볼 수 없는 사람을 위한 설명"
 
-  # 2. PEOPLE
+  # ── People ─────────────────────────────────────────────
   - name: people
     label: People
     type: collection
@@ -77,35 +127,41 @@ content:
       field: create
     view:
       primary: name
+      fields: [name, group, order]
       sort: [order, name]
       default:
         sort: order
         order: asc
-      rename: false
+    operations:
       delete: false
     fields:
       - name: name
         label: Name
         type: string
         required: true
+        description: "영문 이름. 새로 만들 때 파일 이름이 개인 페이지 주소가 됩니다 (예: `jimin-kwon` → /people/jimin-kwon/)."
       - name: group
         label: Group
         type: select
         required: true
+        description: "졸업하면 삭제하지 말고 alumni 그룹으로 바꿔 주세요. 사람이 없는 그룹은 사이트에 표시되지 않습니다."
         options:
           values:
-            - director
-            - phd-student
-            - master-student
-            - alumni-phd
-            - alumni-master
-            - alumni-undergraduate
+            - { value: director, label: Director }
+            - { value: phd-student, label: PhD Student }
+            - { value: master-student, label: Master Student }
+            - { value: undergraduate-student, label: Undergraduate Student }
+            - { value: alumni-phd, label: PhD Alumni }
+            - { value: alumni-master, label: Master Alumni }
+            - { value: alumni-undergraduate, label: Undergraduate Alumni }
       - name: order
         label: Display Order
         type: number
+        description: "같은 그룹 안에서 작은 숫자가 먼저 나옵니다."
       - name: image
         label: Profile Image
         type: image
+        description: "세로 3:4 비율 사진이 가장 잘 맞습니다."
         options:
           media: images
       - name: email
@@ -115,9 +171,11 @@ content:
         label: Details
         type: string
         list: true
+        description: "한 줄에 하나씩. 첫 줄이 현재 소속, `Research Interest: …` 줄은 관심 분야로, `Email: …` 줄은 위 이메일과 합쳐져 표시됩니다."
       - name: profile
         label: Profile Sections
         type: object
+        description: "Education, Publications 같은 추가 섹션 (선택)"
         list:
           collapsible:
             collapsed: true
@@ -136,100 +194,89 @@ content:
             list: true
             fields:
               - name: text
+                label: Link Text
                 type: string
               - name: url
+                label: URL
                 type: string
-          - name: item_links
-            label: Item Links
-            type: object
-            list: true
-            fields:
-              - name: links
-                label: Links
-                type: object
-                list: true
-                fields:
-                  - name: text
-                    type: string
-                  - name: url
-                    type: string
 
-  # 3. PUBLICATIONS
+  # ── Publications ───────────────────────────────────────
   - name: publications
     label: Publications
     type: file
     path: src/content/publications.yaml
     format: yaml
     list: true
-    operations:
-      delete: false
     fields:
       - name: id
         label: ID
-        type: string
+        type: uuid
         required: true
+        options:
+          editable: false
       - name: category
         label: Category
         type: select
         required: true
         options:
           values:
-            - journal
-            - conference
-            - patent-software
-            - thesis
-            - magazine-book
+            - { value: journal, label: Journal }
+            - { value: conference, label: Conference }
+            - { value: patent-software, label: Patent & Software }
+            - { value: thesis, label: Thesis }
+            - { value: magazine-book, label: Magazine / Book }
       - name: status
         label: Status
         type: select
         required: true
         options:
           values:
-            - published
-            - accepted
-            - under-review
-            - in-preparation
+            - { value: published, label: Published }
+            - { value: accepted, label: Accepted }
+            - { value: under-review, label: Under Review }
+            - { value: in-preparation, label: In Preparation }
       - name: year
         label: Year
         type: number
       - name: text
-        label: Citation / Description
+        label: Citation
         type: text
         required: true
+        description: "목록의 위에 있는 항목이 사이트에서도 먼저 나옵니다."
       - name: links
-        label: Publication Links
+        label: Links
         type: object
         list: true
         fields:
           - name: text
-            label: Link Label
+            label: Link Text
             type: string
           - name: url
             label: URL
             type: string
 
-  # 4. PROJECTS
+  # ── Projects ───────────────────────────────────────────
   - name: projects
     label: Projects
     type: file
     path: src/content/projects.yaml
     format: yaml
     list: true
-    operations:
-      delete: false
     fields:
       - name: id
         label: ID
-        type: string
+        type: uuid
         required: true
+        options:
+          editable: false
       - name: status
         label: Status
         type: select
         required: true
         options:
           values:
-            - current
-            - past
+            - { value: current, label: Current }
+            - { value: past, label: Past }
       - name: affiliation
         label: Affiliation
         type: string
@@ -238,122 +285,129 @@ content:
         type: text
         required: true
       - name: links
-        label: Project Links
+        label: Links
         type: object
         list: true
+        description: "언론 보도 링크는 News & Media → Media Coverage에 자동으로 모입니다."
         fields:
           - name: text
+            label: Link Text
             type: string
           - name: url
+            label: URL
             type: string
 
-  # 5. NEWS & MEDIA
-  - name: news
+  # ── News & Media ───────────────────────────────────────
+  # Media Coverage has no editor of its own: it collects the links of Projects and of People profile sections.
+  - name: news-media
     label: News & Media
-    type: file
-    path: src/content/news.yaml
-    format: yaml
-    list: true
-    operations:
-      delete: false
-    fields:
-      - name: id
-        label: ID (Auto-generated)
-        type: uuid
-        required: true
-        options:
-          editable: false
-      - name: date
-        label: Date (YYYY-MM)
-        type: string
-        required: true
-      - name: category
-        label: Category
-        type: select
-        required: true
-        options:
-          values:
-            - awards
-            - papers
-            - updates
-      - name: original_category
-        label: Original Category
-        type: string
-      - name: text
-        label: News Content
-        type: text
-        required: true
+    type: group
+    items:
+      - name: news
+        label: Highlights
+        type: file
+        path: src/content/news.yaml
+        format: yaml
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: uuid
+            required: true
+            options:
+              editable: false
+          - name: date
+            label: Date (YYYY-MM)
+            type: string
+            required: true
+            pattern:
+              regex: "^[0-9]{4}-[0-9]{2}$"
+              message: "2026-09처럼 YYYY-MM 형식으로 입력해 주세요"
+          - name: category
+            label: Category
+            type: select
+            required: true
+            options:
+              values:
+                - { value: awards, label: Awards }
+                - { value: papers, label: Papers }
+                - { value: updates, label: Updates }
+          - name: text
+            label: News
+            type: text
+            required: true
+            description: "날짜 최신순으로 표시되고, 같은 달이면 목록 순서를 따릅니다."
 
-  # 5-1. GALLERY (News & Media → Gallery). One file per album.
-  - name: gallery
-    label: Gallery
-    type: collection
-    path: src/content/gallery
-    format: yaml
-    filename:
-      template: "{date}-{primary}.yaml"
-      field: create
-    view:
-      primary: title
-      sort: [date, title]
-      default:
-        sort: date
-        order: desc
-    fields:
-      - name: title
-        label: Album Title
-        type: string
-        required: true
-        description: "예: ICML 2026 in Vienna, 2026 Spring Lab Dinner"
-      - name: date
-        label: Date (YYYY-MM)
-        type: string
-        required: true
-        pattern:
-          regex: "^[0-9]{4}-[0-9]{2}$"
-          message: "2026-07처럼 YYYY-MM 형식으로 입력해 주세요"
-      - name: category
-        label: Category
-        type: select
-        required: true
-        description: "lab-activities: 세미나·스터디 / conferences: 학회 참석·발표 / events: 환영회·송별회·회식 등"
-        options:
-          values:
-            - lab-activities
-            - conferences
-            - events
-      - name: description
-        label: Description
-        type: text
-        description: "선택. 앨범 아래에 짧게 보일 설명"
-      - name: images
-        label: Photos
-        type: image
-        required: true
-        description: "여러 장을 한 번에 고를 수 있어요. 한 장당 2MB 이하 (긴 변 1600px 정도로 줄여서 올려 주세요)"
-        options:
-          media: gallery
-          multiple: true
-          unique: true
+      - name: gallery
+        label: Gallery
+        type: collection
+        path: src/content/gallery
+        format: yaml
+        filename:
+          # Event date + creation time; a Korean title may not turn into a file name.
+          template: "{date}-{hour}{minute}{second}.yaml"
+          field: create
+        view:
+          primary: title
+          fields: [title, date, category]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - name: title
+            label: Event Title
+            type: string
+            required: true
+            description: "정식 행사명. 예: 2026 한국컴퓨터종합학술대회 (KCC2026)"
+          - name: date
+            label: Date
+            type: date
+            required: true
+            description: "행사 시작일. 각 분류에서 최근 행사가 먼저 나옵니다."
+          - name: end_date
+            label: End Date
+            type: date
+            description: "여러 날 진행한 행사만 입력"
+          - name: category
+            label: Category
+            type: select
+            required: true
+            options:
+              values:
+                - { value: lab-activities, label: Lab Activities (세미나·특강·스터디) }
+                - { value: conferences, label: Conferences (학회) }
+                - { value: events, label: Events (행사·모임) }
+          - name: photos
+            label: Photos
+            type: image
+            required: true
+            description: "올린 순서대로 보이고, 첫 사진이 대표 사진입니다. 한 장에 5MB 이하 (jpg, png, webp). 미리보기와 화면용 크기는 자동으로 만들어집니다."
+            options:
+              media: gallery
+              multiple: true
+              unique: true
 
-  # 6. COURSES
+  # ── Courses ────────────────────────────────────────────
   - name: courses
     label: Courses
     type: file
     path: src/content/courses.yaml
     format: yaml
     list: true
-    operations:
-      delete: false
     fields:
       - name: id
         label: Semester ID
         type: string
         required: true
+        description: "`fall-2027`, `spring-2027` 형식"
+        pattern:
+          regex: "^(spring|fall)-[0-9]{4}$"
+          message: "fall-2027처럼 입력해 주세요"
       - name: label
         label: Semester Label
         type: string
         required: true
+        description: "예: Fall 2027"
       - name: year
         label: Year
         type: number
@@ -364,56 +418,10 @@ content:
         required: true
         options:
           values:
-            - spring
-            - fall
+            - { value: spring, label: Spring }
+            - { value: fall, label: Fall }
       - name: items
         label: Courses
         type: string
         list: true
-
-  # 7. SUPPORTERS
-  - name: supporters
-    label: Supporters
-    type: file
-    path: src/content/supporters.yaml
-    format: yaml
-    list: true
-    operations:
-      delete: false
-    fields:
-      - name: id
-        label: ID
-        type: string
-        required: true
-      - name: name
-        label: Organization
-        type: string
-        required: true
-      - name: image
-        label: Logo
-        type: image
-        options:
-          media: images
-
-  # 8. SITE SETTINGS
-  - name: site-settings
-    label: Site Settings
-    type: file
-    path: src/content/settings.yaml
-    format: yaml
-    operations:
-      delete: false
-    fields:
-      - name: contact
-        label: Contact Information
-        type: object
-        fields:
-          - name: email
-            label: Email
-            type: string
-          - name: address
-            label: Address
-            type: string
-          - name: map_url
-            label: Map URL
-            type: string
+        description: "`과목코드 과목명` 형식. 예: 39218 비정형데이터분석"

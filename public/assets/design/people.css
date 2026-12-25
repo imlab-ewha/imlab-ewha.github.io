@@ -203,7 +203,7 @@
   .person-card.entered .portrait {
     animation: portrait-arrive 540ms cubic-bezier(.2,.65,.25,1) backwards;
   }
-  :is(#alumni-graduate, #alumni-undergraduate) .person-card.entered .person-info {
+  :is(#alumni-phd, #alumni-master, #alumni-undergraduate) .person-card.entered .person-info {
     --entry-rise: 16px;
     animation: enter-row 620ms cubic-bezier(.2,.65,.25,1) 65ms backwards;
   }

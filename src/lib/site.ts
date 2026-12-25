@@ -57,6 +57,7 @@ export async function getPeople(): Promise<Person[]> {
 const programs = [
   { group: 'phd-student', label: 'PhD', id: 'phd-students' },
   { group: 'master-student', label: 'Master', id: 'master-students' },
+  { group: 'undergraduate-student', label: 'Undergraduate', id: 'undergraduate-students' },
 ] as const;
 
 export function studentGroups(people: Person[]) {
@@ -71,7 +72,7 @@ export async function getPeopleNavigation() {
   const people = await getPeople();
   const director = people.find(person => person.group === 'director');
   if (!director) throw new Error('No person with group "director" in src/content/people');
-  const emptyPeople = studentGroups(people).length ? '' : '#graduate-students';
+  const emptyPeople = studentGroups(people).length ? '' : '#students';
   return { director, emptyPeople };
 }
 

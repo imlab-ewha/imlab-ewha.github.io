@@ -11,6 +11,8 @@ const contact = await getContact();
 const directors = people.filter(p => p.group === 'director');
 const students = studentGroups(people);
 const alumni = people.filter(p => p.group.startsWith('alumni-'));
+const alumniGroups = [['alumni-phd', 'PhD'], ['alumni-master', 'Master'], ['alumni-undergraduate', 'Undergraduate']]
+  .filter(([group]) => alumni.some(p => p.group === group)).map(([, label]) => label).join(' · ');
 const directory = [
   [u(`people/${directors[0].id}/`), 'Director', directors.length],
   ...students.map(({ id, label, members }) => ['#' + id, label + ' Students', members.length] as const),
@@ -30,7 +32,7 @@ const directory = [
       {directors.map(person => <PersonCard {person} labEmail={contact.email} eager />)}
     </PeopleSection>
     {students.length > 0 && (
-      <div id="graduate-students">
+      <div id="students">
         {students.map(({ id, label, members }) => (
           <PeopleSection title={label + '\nStudents'} id={id}>
             <div class="people-list">{members.map(person => <PersonCard {person} labEmail={contact.email} />)}</div>
@@ -41,7 +43,7 @@ const directory = [
     {alumni.length > 0 && (
       <PeopleSection title="Alumni" id="alumni">
         <p>Meet our alumni and former lab members</p>
-        <p><A href="people/alumni/" class="button button-secondary">Graduate · Undergraduate Alumni →</A></p>
+        <p><A href="people/alumni/" class="button button-secondary">{alumniGroups} Alumni →</A></p>
       </PeopleSection>
     )}
     <PeopleSection title={'Prospective\nMembers'} id="prospective-members">

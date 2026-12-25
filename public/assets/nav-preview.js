@@ -5,7 +5,7 @@ function initializeNavigationShortcuts() {
   const shortcuts = {
     people: [
       ['Director', 'yerim-choi/', 'directorHref'],
-      ['Graduate Students', '#graduate-students'],
+      ['Students', '#students'],
       ['Alumni', 'alumni/', 'alumniHref'],
     ],
     publications: [
