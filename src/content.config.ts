@@ -58,8 +58,7 @@ const news = defineCollection({
     position,
     id: z.string(),
     date: z.coerce.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM, for example 2026-09'),
-    category: z.enum(['awards', 'papers', 'updates']),
-    original_category: z.string().default(''),
+    category: z.enum(['award', 'research', 'people', 'grant', 'news']),
     text: z.string(),
   }),
 });

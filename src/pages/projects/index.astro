@@ -3,10 +3,24 @@ import Layout from '../../layouts/DesignedLayout.astro';
 import FilterTabs from '../../components/FilterTabs.astro';
 import ListingHeading from '../../components/ListingHeading.astro';
 import NoResults from '../../components/NoResults.astro';
+import A from '../../components/A.astro';
 import { getList } from '../../lib/site';
 
 const projects = await getList('projects');
 const options: [string, string][] = [['current', 'Current'], ['past', 'Past']];
+// The article URLs are listed as links below the entry, so drop "(https://…, https://…)" from the text itself.
+const withoutUrls = (text: string) => text.replace(/\s*\((?:\s*,?\s*https?:\/\/[^\s,()]+)+\s*\)/g, '');
+// A link is labelled with its site name; repeated sites get a number, e.g. news.naver.com (2).
+function linkLabels(links: { text: string; url: string }[]) {
+  const seen = new Map<string, number>();
+  return links.map(({ text, url }) => {
+    const site = URL.parse(url)?.hostname.replace(/^www\./, '') ?? url;
+    const custom = text && text !== url ? text : '';
+    const count = (seen.get(site) ?? 0) + 1;
+    seen.set(site, count);
+    return { url, label: custom || (count === 1 ? site : `${site} (${count})`) };
+  });
+}
 
 ---
 <Layout title="Projects" section="projects">
@@ -21,7 +35,12 @@ const options: [string, string][] = [['current', 'Current'], ['past', 'Past']];
               <span class="project-status" data-status={project.status}>{project.status === 'current' ? 'Current' : 'Past'}</span>
               {project.affiliation && <span>{project.affiliation}</span>}
             </div>
-            <p class="project-entry">{project.text}</p>
+            <p class="project-entry">{withoutUrls(project.text)}</p>
+            {project.links.length > 0 && (
+              <ul class="project-links" aria-label="Related articles">
+                {linkLabels(project.links).map(({ url, label }) => <li><A href={url}>{label}<span aria-hidden="true"> ↗</span></A></li>)}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

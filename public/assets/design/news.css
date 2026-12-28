@@ -61,33 +61,15 @@ html:not(.js) .news-page [data-js-only] { display: none; }
   padding-top: 1.1rem;
 }
 .highlight-year h2 { font-size: clamp(1.65rem, 2.5vw, 2.45rem); font-weight: 520; letter-spacing: -.055em; line-height: 1.15; }
-.highlight-row + .highlight-row, .coverage-list > li + li { border-top: 1px solid var(--line); }
+.highlight-row + .highlight-row { border-top: 1px solid var(--line); }
 .highlight-row { padding-block: 1rem 1.1rem; }
 .highlight-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; font-size: .81rem; }
 .highlight-meta span { color: var(--teal-text); font-weight: 650; }
 .highlight-meta time { border-left: 1px solid #adc2c1; padding-left: .65rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .highlight-row p { max-width: 78ch; margin-top: .38rem; color: var(--navy); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
-.coverage-list a::after {
-  content: "";
-  display: inline-block;
-  width: .35rem;
-  height: .35rem;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  color: var(--drawing-ink);
-  margin-left: .35rem;
-  transform: translateY(-.13em);
-}
-.coverage-list a:is(:hover, :focus-visible) { color: var(--teal-text); text-decoration: underline; text-underline-offset: .2em; }
 .news-page .empty-state { padding-block: 2rem; }
 .news-page .empty-state .sentence { display: block; }
 
-.coverage-list { border-top: 1px solid #9fbabb; }
-.coverage-list > li { padding-block: 1rem; overflow-wrap: anywhere; }
-.coverage-source { color: var(--muted); font-size: .82rem; }
-.coverage-list h2 { margin-block: .25rem .4rem; font-size: 1.05rem; font-weight: 600; line-height: 1.45; letter-spacing: -.015em; word-break: keep-all; }
-.coverage-outlets { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
-.coverage-list a { display: inline-block; padding-block: .15rem; color: var(--teal-text); font-size: .86rem; text-decoration: underline; text-underline-offset: .22em; }
 
 @media (prefers-reduced-motion: no-preference) {
   .news-page .section-tabs a { transition: border-color .2s ease-out, color .2s ease-out; }

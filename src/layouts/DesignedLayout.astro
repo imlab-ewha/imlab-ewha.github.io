@@ -18,7 +18,8 @@ const filters = section === 'publications' || section === 'projects' || (section
 const description = section === 'home'
   ? 'Information Management Lab at Ewha Womans University'
   : `${title} at the Information Management Lab, Ewha Womans University`;
-const pageTitle = section === 'home' ? 'Information Management Lab. | Ewha Womans University' : `${title} | IMLab`;
+// Same tab titles as the old site: "imlab@ewha" on the home page, "imlab@ewha - Projects" elsewhere.
+const pageTitle = section === 'home' ? 'imlab@ewha' : `imlab@ewha - ${title}`;
 // Link previews (KakaoTalk, Slack, …) need absolute URLs.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const previewImage = new URL(u('assets/og-image.png'), Astro.site).href;
@@ -38,7 +39,7 @@ const assets = u('assets');
   <link rel="apple-touch-icon" href={u('apple-touch-icon.png')}>
   <link rel="canonical" href={pageUrl}>
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IMLab · Ewha Womans University">
+  <meta property="og:site_name" content="imlab@ewha">
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={pageUrl}>

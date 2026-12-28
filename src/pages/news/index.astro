@@ -6,7 +6,7 @@ import { getNews, LABELS } from '../../lib/site';
 const news = await getNews();
 const byYear = Map.groupBy(news, item => item.date.slice(0, 4));
 const filters = [
-  { key: 'category', label: 'Category', choices: ['awards', 'papers', 'updates'] },
+  { key: 'category', label: 'Category', choices: ['award', 'research', 'people', 'grant', 'news'] },
   { key: 'year', label: 'Year', choices: [...byYear.keys()] },
 ];
 ---

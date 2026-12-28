@@ -16,7 +16,7 @@ export const LABELS: Record<string, string> = {
   journal: 'Journal', conference: 'Conference', 'patent-software': 'Patent & Software',
   thesis: 'Thesis', 'magazine-book': 'Magazine / Book',
   'under-review': 'Under review', 'in-preparation': 'Work in process',
-  awards: 'Awards', papers: 'Paper Acceptance', updates: 'Lab Updates',
+  award: 'Award', research: 'Research', people: 'People', grant: 'Grant', news: 'News',
   current: 'Current Projects', past: 'Past Projects',
 };
 
@@ -96,11 +96,6 @@ export async function getContact() {
 
 // ---------- Records ----------
 
-export function projectTitle(project: Project): string {
-  const pattern = /^(?:\([^)]*\)\s*)?(?:과제책임자|연구책임자|참여연구원|총괄책임자|부센터장),?\s*/;
-  return pattern.test(project.text) ? project.text.replace(pattern, '').split(', ')[0] : project.text;
-}
-
 export function publicationSubtype(pub: Publication): string | null {
   if (pub.category !== 'patent-software') return null;
   if (/국내표준|TTAK/.test(pub.text)) return 'Standard';
@@ -114,33 +109,6 @@ export function currentSemesterId(today = new Date()): string {
   const season = month >= 8 || month <= 2 ? 'fall' : 'spring';
   const year = month > 2 ? today.getFullYear() : today.getFullYear() - 1;
   return `${season}-${year}`;
-}
-
-export function collectPress(projects: Project[], people: Person[]) {
-  const press: { title: string; url: string; context: string }[] = [];
-  const seen = new Set<string>();
-  for (const project of projects) {
-    for (const item of project.links) {
-      if (item.url && !seen.has(item.url)) {
-        seen.add(item.url);
-        press.push({ title: projectTitle(project), url: item.url, context: project.affiliation });
-      }
-    }
-  }
-  for (const person of people) {
-    for (const section of person.profile) {
-      if (!['awards', 'professional services'].includes(section.title.toLowerCase())) continue;
-      section.item_links.forEach((links, index) => {
-        for (const item of links) {
-          if (isExternal(item.url) && !seen.has(item.url)) {
-            seen.add(item.url);
-            press.push({ title: section.items[index], url: item.url, context: `${person.name} · ${section.title}` });
-          }
-        }
-      });
-    }
-  }
-  return press;
 }
 
 /** Split an address into "street" and "city, country" lines for the home page. */

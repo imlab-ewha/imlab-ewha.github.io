@@ -35,3 +35,7 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+.project-links { display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; margin-top: .45rem; }
+.project-links a { color: var(--teal-text); font-size: .86rem; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.project-links a:is(:hover, :focus-visible) { color: var(--blue); }

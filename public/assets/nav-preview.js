@@ -20,8 +20,7 @@ function initializeNavigationShortcuts() {
       ['Past Projects', '?status=past'],
     ],
     news: [
-      ['Highlights', './'],
-      ['Media Coverage', 'press/'],
+      ['News', './'],
       ['Gallery', 'gallery/'],
     ],
     courses: [

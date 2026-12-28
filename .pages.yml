@@ -288,7 +288,7 @@ content:
         label: Links
         type: object
         list: true
-        description: "언론 보도 링크는 News & Media → Media Coverage에 자동으로 모입니다."
+        description: "관련 기사 링크. Projects 페이지의 과제 아래에 언론사 이름으로 표시됩니다."
         fields:
           - name: text
             label: Link Text
@@ -298,13 +298,12 @@ content:
             type: string
 
   # ── News & Media ───────────────────────────────────────
-  # Media Coverage has no editor of its own: it collects the links of Projects and of People profile sections.
-  - name: news-media
+    - name: news-media
     label: News & Media
     type: group
     items:
       - name: news
-        label: Highlights
+        label: News
         type: file
         path: src/content/news.yaml
         format: yaml
@@ -329,9 +328,11 @@ content:
             required: true
             options:
               values:
-                - { value: awards, label: Awards }
-                - { value: papers, label: Papers }
-                - { value: updates, label: Updates }
+                - { value: award, label: Award }
+                - { value: research, label: Research }
+                - { value: people, label: People }
+                - { value: grant, label: Grant }
+                - { value: news, label: News }
           - name: text
             label: News
             type: text
