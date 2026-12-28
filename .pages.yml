@@ -298,7 +298,7 @@ content:
             type: string
 
   # ── News & Media ───────────────────────────────────────
-    - name: news-media
+  - name: news-media
     label: News & Media
     type: group
     items:
